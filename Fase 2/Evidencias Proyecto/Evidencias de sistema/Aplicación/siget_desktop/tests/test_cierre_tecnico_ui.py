@@ -281,6 +281,41 @@ class CierreTecnicoUITests(unittest.TestCase):
         self.assertFalse(vista.btn_pausar.isEnabled())
         self.assertFalse(vista.btn_cierre_tecnico.isEnabled())
 
+    def test_cierre_actualiza_cache_si_faltan_fila_o_celdas(self):
+        for elemento in (None, "fila", "identidad", "estado"):
+            with self.subTest(elemento=elemento):
+                vista = OrdenesTrabajoView()
+                self.ventanas.append(vista)
+                vista._ordenes_cargadas = [dict(ORDEN)]
+                vista._aplicar_filtros()
+                vista.tabla.selectRow(0)
+                notificar = Mock()
+                vista.cierre_tecnico_completado.connect(notificar)
+
+                def aceptar():
+                    if elemento == "fila":
+                        vista.tabla.removeRow(0)
+                    elif elemento is not None:
+                        vista.tabla.takeItem(0, {"identidad": 0, "estado": 4}[elemento])
+                    return QDialog.DialogCode.Accepted
+
+                with (
+                    patch.object(vista, "actualizar_datos") as recargar,
+                    patch("siget_desktop.ui.views.ordenes_trabajo_view.CierreTecnicoDialog") as dialogo,
+                ):
+                    dialogo.return_value.exec.side_effect = aceptar
+                    dialogo.return_value.resultado_cierre = RESULTADO
+                    vista._cerrar_tecnicamente()
+
+                self.assertEqual(vista._ordenes_cargadas[0]["estado"], "Completada")
+                self.assertEqual(vista._ordenes_cargadas[0]["fecha_termino"], RESULTADO["fecha_cierre"])
+                if elemento is None:
+                    estado = vista.tabla.item(0, 4)
+                    assert estado is not None
+                    self.assertEqual(estado.text(), "Completada")
+                notificar.assert_called_once_with(RESULTADO)
+                recargar.assert_called_once_with()
+
     def test_worker_asincrono_con_http_simulado(self):
         d = self.dialogo()
         self.datos_descarte(d)
