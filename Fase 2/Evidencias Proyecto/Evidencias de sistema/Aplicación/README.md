@@ -10,7 +10,7 @@ Se requiere Docker con Compose v2 para el backend y PostgreSQL. El escritorio
 requiere Python 3.12 o superior y un entorno gráfico.
 
 Los comandos siguientes se ejecutan desde `Aplicación`. Crear el archivo local
-de configuración y completar sus valores según la [guía de configuración](configuracion.md):
+de configuración y completar sus valores según la [guía de configuración](Manual%20de%20instalaci%C3%B3n%20del%20sistema.md#configurar-el-servidor):
 
 ```bash
 cp .env.example .env
@@ -164,7 +164,7 @@ usuario puede revisar el suyo en **Mi perfil**.
 | `api_docs/` | Rutas, permisos, datos y respuestas de las APIs. |
 
 Consultar el [índice de APIs](api_docs/README.md), la
-[configuración](configuracion.md) y las guías de cada servicio para los detalles técnicos.
+[configuración](Manual%20de%20instalaci%C3%B3n%20del%20sistema.md#configurar-el-servidor) y las guías de cada servicio para los detalles técnicos.
 
 ## Pruebas y revisión del código
 

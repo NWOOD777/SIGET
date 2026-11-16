@@ -66,4 +66,4 @@ por separado con `SIGET_TEST_QR_LIVE=1`.
 
 [Documentación del proveedor](https://goqr.me/api/doc/create-qr-code/)
 · [Privacidad](https://goqr.me/privacy-safety-security/)
-· [Configuración](../../../configuracion.md)
+· [Configuración](../../../Manual%20de%20instalaci%C3%B3n%20del%20sistema.md#configurar-el-servidor)

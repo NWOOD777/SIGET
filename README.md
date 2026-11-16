@@ -125,7 +125,7 @@ y pruebas están en el README de la aplicación.
 | Recurso | Ubicación |
 |---|---|
 | Ejecución, dependencias y pruebas | [README de la aplicación](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicación/README.md) |
-| Variables de entorno y registro de clientes | [Configuración de la aplicación](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicación/configuracion.md) |
+| Variables de entorno y registro de clientes | [Configuración de la aplicación](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicación/Manual%20de%20instalaci%C3%B3n%20del%20sistema.md#configurar-el-servidor) |
 | Contratos y endpoints | [Índice de las APIs](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicación/api_docs/README.md) |
 | Modelo e inicialización de PostgreSQL | [init_siget_bd.sql](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Base%20de%20datos/init_siget_bd.sql) |
 | Arquitectura y diagramas | [Arquitectura](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentación/Arquitectura/) |
