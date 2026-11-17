@@ -40,14 +40,14 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
-    "usuarios",
-    "activos",
-    "asignaciones",
-    "repuestos",
-    "tickets",
-    "ordenes_trabajo",
+    "api_identidad_usuarios",
+    "api_activos_asignaciones.activos",
+    "api_activos_asignaciones.asignaciones",
+    "api_service_desk_taller.repuestos",
+    "api_service_desk_taller.tickets",
+    "api_service_desk_taller.ordenes_trabajo",
     "notificaciones",
-    "reportes",
+    "api_service_desk_taller.reportes",
 ]
 
 MIDDLEWARE = [
@@ -182,8 +182,8 @@ REST_FRAMEWORK = {
     # El Bearer se evalúa primero solo si la petición lo incluye; sin ese encabezado
     # se mantiene la sesión Web con CSRF obligatorio.
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "usuarios.authentication.SigetAccessTokenAuthentication",
-        "usuarios.authentication.SigetSessionAuthentication",
+        "api_identidad_usuarios.authentication.SigetAccessTokenAuthentication",
+        "api_identidad_usuarios.authentication.SigetSessionAuthentication",
     ],
     "EXCEPTION_HANDLER": "siget.exceptions.api_exception_handler",
 }

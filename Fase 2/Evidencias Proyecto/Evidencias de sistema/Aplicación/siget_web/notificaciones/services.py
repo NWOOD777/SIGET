@@ -221,7 +221,7 @@ def obtener_recurso_notificacion(notificacion: Notificacion, usuario) -> dict[st
         return None
 
     if tipo == "solicitud":
-        from asignaciones.models import SolicitudAsignacion
+        from api_activos_asignaciones.asignaciones.models import SolicitudAsignacion
 
         if SolicitudAsignacion.objects.filter(pk=recurso_id, id_usuario_id=usuario_id).exists():
             return {
@@ -232,7 +232,7 @@ def obtener_recurso_notificacion(notificacion: Notificacion, usuario) -> dict[st
         return None
 
     if tipo == "ticket":
-        from tickets.models import Ticket
+        from api_service_desk_taller.tickets.models import Ticket
 
         if Ticket.objects.filter(pk=recurso_id, id_usuario_solicitante_id=usuario_id).exists():
             return {
@@ -243,7 +243,7 @@ def obtener_recurso_notificacion(notificacion: Notificacion, usuario) -> dict[st
         return None
 
     if tipo == "asignacion":
-        from asignaciones.models import Asignacion
+        from api_activos_asignaciones.asignaciones.models import Asignacion
 
         if Asignacion.objects.filter(pk=recurso_id, id_solicitud__id_usuario_id=usuario_id).exists():
             return {
@@ -257,7 +257,7 @@ def obtener_recurso_notificacion(notificacion: Notificacion, usuario) -> dict[st
 
 
 def generar_recordatorios(*, ahora=None):
-    from asignaciones.models import Asignacion
+    from api_activos_asignaciones.asignaciones.models import Asignacion
 
     ahora = ahora or timezone.now()
     ids = Asignacion.objects.filter(
@@ -297,7 +297,7 @@ def _cancelar_si_no_vigente(notificacion, ahora):
         return False
     if "asignacion" not in notificacion.referencia or "fecha_prevista" not in notificacion.referencia:
         return False
-    from asignaciones.models import Asignacion
+    from api_activos_asignaciones.asignaciones.models import Asignacion
 
     asignacion = (
         Asignacion.objects.select_for_update().select_related("id_estado_asignacion").filter(pk=notificacion.referencia["asignacion"]).first()

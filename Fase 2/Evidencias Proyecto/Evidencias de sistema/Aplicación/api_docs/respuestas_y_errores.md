@@ -42,7 +42,7 @@ En la administración de usuarios y permisos, los errores de negocio usan `error
 {"mensaje": "Rol retirado exitosamente."}
 ```
 
-Las respuestas de acceso y recuperación son páginas HTML y redirecciones, descritas en [acceso y usuarios](acceso_y_usuarios/README.md).
+Las respuestas de acceso y recuperación son páginas HTML y redirecciones, descritas en [acceso y usuarios](api_3_identidad_usuarios/README.md).
 
 Los errores particulares de cada operación se indican en su documento.
 

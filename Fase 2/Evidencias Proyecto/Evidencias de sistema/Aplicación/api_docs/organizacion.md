@@ -1,19 +1,17 @@
 # Organización de las APIs
 
-La documentación agrupa los servicios del backend y las integraciones externas según su función.
+El servidor Django publica tres APIs REST propias. Cada una contiene las vistas, rutas y pruebas de su dominio. Las tres se despliegan juntas y comparten PostgreSQL, el control de acceso y el registro de auditoría.
 
-| Grupo | Contenido | Documentación |
+| API | Paquete en `siget_web` | Rutas públicas |
 |---|---|---|
-| Gestión de Activos y Asignaciones | Inventario, catálogos, solicitudes, aprobación o rechazo, entregas y devoluciones. | [API 1](api_1_activos_asignaciones/README.md) |
-| Service Desk y Taller/Reparaciones | Tickets de soporte, prioridades, estados y políticas de servicio. | [API 2](api_2_service_desk_taller/README.md) |
-| Acceso y usuarios | Identidad, sesión, aprovisionamiento, roles y permisos. | [Acceso y usuarios](acceso_y_usuarios/README.md) |
-| Bitácora de auditoría | Registro histórico protegido de operaciones y eventos críticos. | [Auditoría interna](auditoria/README.md) |
-| Integraciones externas | Autenticación con Auth0, correo transaccional con Resend y generación QR con QR Server. | [APIs externas](externas/README.md) |
+| [1 · Gestión de Activos y Asignaciones](api_1_activos_asignaciones/README.md) | [`api_activos_asignaciones`](../siget_web/api_activos_asignaciones/) | `/api/activos/`, `/api/solicitudes-asignacion/`, `/api/asignaciones/` |
+| [2 · Service Desk y Taller](api_2_service_desk_taller/README.md) | [`api_service_desk_taller`](../siget_web/api_service_desk_taller/) | `/api/tickets/`, `/api/ordenes-trabajo/`, `/api/repuestos/`, `/api/reportes/`, `/api/auditoria/` |
+| [3 · Identidad y Usuarios](api_3_identidad_usuarios/README.md) | [`api_identidad_usuarios`](../siget_web/api_identidad_usuarios/) | `/api/usuarios/` |
 
-Cada documento de endpoint describe los métodos, permisos, entradas y respuestas de su operación. Los mecanismos de autenticación se explican en [uso general](uso_general.md).
+La API 1 administra el inventario, las solicitudes y la custodia de equipos. La API 2 gestiona el soporte, el taller, los repuestos, los reportes y la consulta de la bitácora. Una devolución que requiere revisión puede crear un ticket. El cierre de una orden puede actualizar el estado del activo. Ambos flujos coordinan los servicios de las dos APIs dentro de la misma transacción.
 
-La [devolución y evaluación de equipos](api_1_activos_asignaciones/asignaciones/devolucion.md) puede generar un ticket de soporte asociado al activo. Las operaciones de negocio se ejecutan en el backend y sus permisos se validan con los roles de PostgreSQL.
+La API 3 expone el perfil de la sesión, el aprovisionamiento y los roles y permisos de SIGET. [Auth0](externas/auth0/README.md) autentica a los usuarios y gestiona la recuperación de acceso. La [consulta de auditoría](api_2_service_desk_taller/auditoria/README.md) pertenece a la API 2 y abarca los eventos registrados por todas las áreas.
 
-El correo de recuperación de acceso pertenece al flujo de identidad de Auth0. Las notificaciones de solicitudes y devoluciones utilizan el servicio de correo transaccional. La lectura de códigos mediante dispositivos USB HID corresponde al cliente de escritorio.
+Las [integraciones externas](externas/README.md) son Auth0, Resend y QR Server. Un lector QR o de barras funciona como un dispositivo de entrada del escritorio.
 
 [Índice general](README.md)

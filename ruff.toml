@@ -21,7 +21,7 @@ select = [
     "RUF100",          # Supresiones noqa que ya no son necesarias.
 ]
 [lint.isort]
-known-first-party = ["siget", "usuarios", "activos", "asignaciones", "tickets", "siget_desktop"]
+known-first-party = ["api_activos_asignaciones", "api_identidad_usuarios", "api_service_desk_taller", "siget", "siget_desktop"]
 
 [lint.per-file-ignores]
 # El arranque directo ajusta sys.path antes de importar el paquete de escritorio.

@@ -59,7 +59,7 @@ Los servicios del backend y sus integraciones se describen en la [organización 
                               └─────────────────┘
 ```
 
-La **Plataforma Web** y la **Aplicación de Escritorio** utilizan un backend centralizado que concentra la lógica de negocio, autorización y acceso a los datos.
+La **Plataforma Web** y la **Aplicación de Escritorio** comparten un servidor Django y una base PostgreSQL. El backend organiza sus APIs propias en tres paquetes: Gestión de Activos y Asignaciones, Service Desk y Taller e Identidad y Usuarios.
 
 ---
 

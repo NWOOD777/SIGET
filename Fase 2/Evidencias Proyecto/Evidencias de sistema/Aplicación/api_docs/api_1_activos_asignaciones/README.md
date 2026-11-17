@@ -1,5 +1,7 @@
 # API 1 — Gestión de Activos y Asignaciones
 
+Implementación en [`api_activos_asignaciones`](../../siget_web/api_activos_asignaciones/).
+
 Comprende inventario, catálogos, solicitudes por categoría, aprobación o rechazo, entregas, asignaciones y devoluciones con evaluación inicial.
 
 Los permisos y el alcance de consulta se indican en cada endpoint.

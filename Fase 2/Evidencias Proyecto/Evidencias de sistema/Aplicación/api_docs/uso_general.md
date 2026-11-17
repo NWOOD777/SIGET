@@ -23,7 +23,7 @@ Los errores de autenticación se describen en [respuestas y errores](respuestas_
 
 ### Acceso desde el escritorio
 
-El cliente inicia un receptor temporal de retorno y abre el navegador del sistema. Auth0 autentica al usuario y devuelve un código; el cliente lo intercambia mediante PKCE por un access token para SIGET. Luego consulta [la identidad actual](acceso_y_usuarios/identidad_actual.md) y permite el ingreso a quienes tengan acceso de Técnico o Administrador. Los parámetros del proveedor se detallan en [autorizar acceso](externas/auth0/autorizar.md) y [obtener tokens](externas/auth0/token.md).
+El cliente inicia un receptor temporal de retorno y abre el navegador del sistema. Auth0 autentica al usuario y devuelve un código; el cliente lo intercambia mediante PKCE por un access token para SIGET. Luego consulta [la identidad actual](api_3_identidad_usuarios/identidad_actual.md) y permite el ingreso a quienes tengan acceso de Técnico o Administrador. Los parámetros del proveedor se detallan en [autorizar acceso](externas/auth0/autorizar.md) y [obtener tokens](externas/auth0/token.md).
 
 El comportamiento del cierre local y del proveedor se documenta en [cerrar sesión del proveedor](externas/auth0/cerrar_sesion.md).
 

@@ -70,5 +70,5 @@ docker compose exec -e POSTGRES_TEST_DB=test_siget_correo web python manage.py t
 Estas pruebas simulan Resend y no envían correos reales.
 
 [Documentación de Resend](https://resend.com/docs/api-reference/emails/send-email)
-· [Centro de avisos](../../acceso_y_usuarios/web/notificaciones.md)
+· [Centro de avisos](../../api_3_identidad_usuarios/web/notificaciones.md)
 · [APIs externas](../README.md)

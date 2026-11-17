@@ -1,15 +1,12 @@
 # Documentación de las APIs de SIGET
 
-La documentación se organiza por servicios de negocio, acceso e integraciones externas. Cada ruta tiene un archivo específico; cuando admite varios métodos, se explican juntos en ese archivo.
-
-| Área | Contenido |
+| API | Operaciones |
 |---|---|
-| [API 1 — Gestión de Activos y Asignaciones](api_1_activos_asignaciones/README.md) | Inventario, solicitudes, decisiones, entregas, asignaciones y devoluciones. |
-| [API 2 — Service Desk y Taller/Reparaciones](api_2_service_desk_taller/README.md) | Tickets, catálogos y políticas de atención implementadas. |
-| [Acceso y usuarios](acceso_y_usuarios/README.md) | Identidad, sesión Web, aprovisionamiento, roles y permisos compartidos. |
-| [Bitácora de auditoría](auditoria/README.md) | Registro histórico protegido de operaciones y eventos críticos. |
+| [1 · Gestión de Activos y Asignaciones](api_1_activos_asignaciones/README.md) | Inventario, catálogos, solicitudes, entregas y devoluciones. |
+| [2 · Service Desk y Taller](api_2_service_desk_taller/README.md) | Tickets, órdenes de trabajo, repuestos, reportes y [consulta de auditoría](api_2_service_desk_taller/auditoria/README.md). |
+| [3 · Identidad y Usuarios](api_3_identidad_usuarios/README.md) | Perfil, aprovisionamiento, roles y permisos de SIGET. |
 | [APIs externas](externas/README.md) | Autenticación con Auth0, correo transaccional con Resend y generación QR con QR Server. |
 
-Para utilizar los endpoints, consultar [uso general y autenticación](uso_general.md) y [respuestas y errores](respuestas_y_errores.md). La [organización de las APIs](organizacion.md) describe la función de cada grupo y la relación entre los servicios.
+Consulta la [organización del backend](organizacion.md) para ubicar la implementación. [Uso general y autenticación](uso_general.md) y [respuestas y errores](respuestas_y_errores.md) describen las reglas comunes.
 
-[Ejecución y configuración de la aplicación](../README.md)
+[Ejecución de la aplicación](../README.md) · [Manual de instalación](../Manual%20de%20instalaci%C3%B3n%20del%20sistema.md)

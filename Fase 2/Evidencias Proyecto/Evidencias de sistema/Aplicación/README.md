@@ -159,7 +159,7 @@ usuario puede revisar el suyo en **Mi perfil**.
 
 | Carpeta | Contenido |
 |---|---|
-| `siget_web/` | Backend Django, APIs y portal web. |
+| `siget_web/` | Backend Django y portal web. Las APIs propias están en `api_activos_asignaciones/`, `api_service_desk_taller/` y `api_identidad_usuarios/`. |
 | `siget_desktop/` | Cliente PySide6 y sus pruebas. |
 | `api_docs/` | Rutas, permisos, datos y respuestas de las APIs. |
 

@@ -8,13 +8,22 @@ from django.test import Client, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from asignaciones.models import Asignacion
-from asignaciones.services import (
+from api_activos_asignaciones.asignaciones.models import Asignacion
+from api_activos_asignaciones.asignaciones.services import (
     aprobar_solicitud_asignacion,
     crear_solicitud_asignacion,
     rechazar_solicitud_asignacion,
     registrar_devolucion_asignacion,
     registrar_entrega_asignacion,
+)
+from api_identidad_usuarios.tests.test_integracion_postgresql import PostgreSQLTestBase
+from api_service_desk_taller.tickets.models import EstadoTicket, Ticket
+from api_service_desk_taller.tickets.services import (
+    ESTADO_TICKET_EN_PROCESO,
+    asignar_ticket,
+    cambiar_estado_ticket,
+    crear_ticket,
+    registrar_atencion_ticket,
 )
 from notificaciones.models import (
     CANAL_AMBOS,
@@ -31,15 +40,6 @@ from notificaciones.services import (
     procesar_pendientes,
     registrar_notificacion,
 )
-from tickets.models import EstadoTicket, Ticket
-from tickets.services import (
-    ESTADO_TICKET_EN_PROCESO,
-    asignar_ticket,
-    cambiar_estado_ticket,
-    crear_ticket,
-    registrar_atencion_ticket,
-)
-from usuarios.tests.test_integracion_postgresql import PostgreSQLTestBase
 
 
 @override_settings(

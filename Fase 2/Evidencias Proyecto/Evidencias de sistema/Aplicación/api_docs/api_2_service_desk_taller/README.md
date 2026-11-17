@@ -1,6 +1,6 @@
 # API 2 — Service Desk y Taller
 
-Gestiona tickets, atención técnica, órdenes de trabajo, reparaciones y repuestos.
+Gestiona tickets, órdenes de trabajo, reparaciones, repuestos, reportes y auditoría. Implementación en [`api_service_desk_taller`](../../siget_web/api_service_desk_taller/).
 El acceso y las validaciones de cada operación se describen en sus guías.
 
 | Métodos | Ruta | Guía |
@@ -28,6 +28,8 @@ El acceso y las validaciones de cada operación se describen en sus guías.
 | POST | `/api/ordenes-trabajo/{id}/completar/` | [Cierre técnico](ordenes_trabajo/cierre_tecnico_api.md) |
 | GET, POST | `/api/ordenes-trabajo/{id_orden}/repuestos/` | [Consumos de repuestos](ordenes_trabajo/repuestos.md) |
 | POST | `/api/ordenes-trabajo/{id_orden}/repuestos/{id_orden_repuesto}/anular/` | [Anular un consumo](ordenes_trabajo/repuestos.md#anular-una-imputación) |
+
+Las rutas `/api/repuestos/` exponen el catálogo, las alertas y las operaciones de inventario. El escritorio consulta indicadores de soporte en `/api/reportes/dashboard/` y el parque tecnológico en `/api/reportes/parque-ti/`. La [bitácora de auditoría](auditoria/README.md) tiene rutas de consulta y búsqueda de filtros.
 
 ## Uso desde el escritorio
 

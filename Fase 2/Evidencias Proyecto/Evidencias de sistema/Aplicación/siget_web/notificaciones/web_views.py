@@ -6,12 +6,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
+from api_identidad_usuarios.portal import acceso_denegado, contexto_portal
 from notificaciones.services import (
     marcar_como_leida,
     notificaciones_usuario,
     obtener_recurso_notificacion,
 )
-from usuarios.portal import acceso_denegado, contexto_portal
 
 ETIQUETAS_MODULO = {
     "ASIGNACIONES": "Asignaciones",

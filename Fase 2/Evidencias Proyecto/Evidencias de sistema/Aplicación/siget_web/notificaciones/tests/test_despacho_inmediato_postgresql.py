@@ -10,11 +10,11 @@ from django.db import connections, transaction
 from django.test import override_settings
 from psycopg import OperationalError
 
-from asignaciones.services import aprobar_solicitud_asignacion, crear_solicitud_asignacion
+from api_activos_asignaciones.asignaciones.services import aprobar_solicitud_asignacion, crear_solicitud_asignacion
+from api_identidad_usuarios.tests.test_integracion_postgresql import PostgreSQLTestBase
 from notificaciones.models import CANAL_PLATAFORMA, Notificacion
 from notificaciones.senales import avisar_correo_pendiente, escuchar_correos, esperar_aviso
 from notificaciones.services import procesar_pendientes, registrar_notificacion
-from usuarios.tests.test_integracion_postgresql import PostgreSQLTestBase
 
 COMANDO = "notificaciones.management.commands.procesar_notificaciones"
 

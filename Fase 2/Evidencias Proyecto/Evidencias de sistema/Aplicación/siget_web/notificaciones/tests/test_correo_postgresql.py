@@ -10,8 +10,11 @@ from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from asignaciones.models import Asignacion, EstadoAsignacion
-from asignaciones.services import aprobar_solicitud_asignacion, crear_solicitud_asignacion, rechazar_solicitud_asignacion
+from api_activos_asignaciones.asignaciones.models import Asignacion, EstadoAsignacion
+from api_activos_asignaciones.asignaciones.services import aprobar_solicitud_asignacion, crear_solicitud_asignacion, rechazar_solicitud_asignacion
+from api_identidad_usuarios.tests.test_integracion_postgresql import PostgreSQLTestBase
+from api_service_desk_taller.tickets.models import EstadoTicket
+from api_service_desk_taller.tickets.services import crear_ticket
 from notificaciones.models import Notificacion
 from notificaciones.services import (
     despachar_notificacion,
@@ -20,9 +23,6 @@ from notificaciones.services import (
     notificar_resolucion_solicitud,
     procesar_pendientes,
 )
-from tickets.models import EstadoTicket
-from tickets.services import crear_ticket
-from usuarios.tests.test_integracion_postgresql import PostgreSQLTestBase
 
 
 @override_settings(

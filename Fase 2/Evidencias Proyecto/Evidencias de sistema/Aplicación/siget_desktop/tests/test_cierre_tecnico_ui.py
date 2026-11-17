@@ -98,7 +98,7 @@ class CierreTecnicoUITests(unittest.TestCase):
         self.assertIsNone(d._worker)
 
     def test_politica_unicode_coincide_con_backend(self):
-        archivo = Path(__file__).resolve().parents[2] / "siget_web/ordenes_trabajo/validaciones_cierre.py"
+        archivo = Path(__file__).resolve().parents[2] / "siget_web/api_service_desk_taller/ordenes_trabajo/validaciones_cierre.py"
         arbol = ast.parse(archivo.read_text(encoding="utf-8"))
         valor = next(
             ast.literal_eval(n.value)
