@@ -129,8 +129,12 @@ y pruebas están en el README de la aplicación.
 | Contratos y endpoints | [Índice de las APIs](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Aplicación/api_docs/README.md) |
 | Modelo e inicialización de PostgreSQL | [init_siget_bd.sql](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20sistema/Base%20de%20datos/init_siget_bd.sql) |
 | Arquitectura y diagramas | [Arquitectura](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentación/Arquitectura/) |
-| Requisitos y documentación académica | [Evidencias de documentación](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentación/) |
-| Evidencias de metodología | [Scrum](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentación/Scrum/) |
+| Acta, responsabilidades y seguimiento | [Gestión del Proyecto](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Gesti%C3%B3n%20del%20Proyecto/) |
+| Historias de usuario y requisitos no funcionales | [Requisitos](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Requisitos/) |
+| Planificación, retrospectivas y cierre metodológico | [Scrum](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Scrum/) |
+| Diccionario de datos | [Modelo de Datos](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Modelo%20de%20Datos/) |
+| Plan de pruebas y listado de defectos | [Pruebas](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Pruebas/) |
+| Guía para el portal y el escritorio | [Manuales](Fase%202/Evidencias%20Proyecto/Evidencias%20de%20documentaci%C3%B3n/Manuales/) |
 
 ### Revisión estática de la aplicación
 
