@@ -1,6 +1,6 @@
 """
 Pruebas de integración con PostgreSQL de la bitácora de auditoría.
-Valida el endpoint /api/auditoria/, autorización RBAC estricta (permiso AUDITORIA_CONSULTAR),
+Valida el endpoint /api2/auditoria/, autorización RBAC estricta (permiso AUDITORIA_CONSULTAR),
 orden cronológico estable, filtros por usuario y activo con resolución real de relaciones,
 aislamiento de identificadores, inmutabilidad y paginación.
 """
@@ -147,7 +147,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         BitacoraAuditoria.objects.filter(pk=e3.pk).update(fecha_evento=ahora)
 
         cliente = self._cliente(self.admin)
-        resp = cliente.get("/api/auditoria/")
+        resp = cliente.get("/api2/auditoria/")
         self.assertEqual(resp.status_code, 200)
 
         data = resp.json()
@@ -175,24 +175,24 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
 
     def test_02_tecnico_y_solicitante_reciben_403(self):
         cliente_tecnico = self._cliente(self.tecnico)
-        resp_tec = cliente_tecnico.get("/api/auditoria/")
+        resp_tec = cliente_tecnico.get("/api2/auditoria/")
         self.assertEqual(resp_tec.status_code, 403)
 
         cliente_solicitante = self._cliente(self.solicitante)
-        resp_sol = cliente_solicitante.get("/api/auditoria/")
+        resp_sol = cliente_solicitante.get("/api2/auditoria/")
         self.assertEqual(resp_sol.status_code, 403)
 
     def test_03_usuario_anonimo_e_inactivo_y_permisos_revocados(self):
         # 1. Anónimo sin sesión
         cliente_anon = self._cliente(None)
-        resp_anon = cliente_anon.get("/api/auditoria/")
+        resp_anon = cliente_anon.get("/api2/auditoria/")
         self.assertIn(resp_anon.status_code, (401, 403))
 
         # 2. Administrador inactivo
         self.admin.activo = False
         self.admin.save(update_fields=["activo"])
         cliente_inactivo = self._cliente(self.admin)
-        resp_inactivo = cliente_inactivo.get("/api/auditoria/")
+        resp_inactivo = cliente_inactivo.get("/api2/auditoria/")
         self.assertEqual(resp_inactivo.status_code, 403)
         self.admin.activo = True
         self.admin.save(update_fields=["activo"])
@@ -203,7 +203,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         RolPermiso.objects.filter(rol=rol_admin, permiso=permiso_audit).delete()
 
         cliente_admin_sin_permiso = self._cliente(self.admin)
-        resp_sin_perm = cliente_admin_sin_permiso.get("/api/auditoria/")
+        resp_sin_perm = cliente_admin_sin_permiso.get("/api2/auditoria/")
         self.assertEqual(resp_sin_perm.status_code, 403)
 
     def test_04_orden_estable_con_fechas_iguales(self):
@@ -227,7 +227,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         BitacoraAuditoria.objects.filter(pk__in=[e_a.pk, e_b.pk]).update(fecha_evento=ahora)
 
         cliente = self._cliente(self.admin)
-        resp = cliente.get("/api/auditoria/")
+        resp = cliente.get("/api2/auditoria/")
         self.assertEqual(resp.status_code, 200)
 
         results = resp.json()["results"]
@@ -248,7 +248,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         )
 
         cliente = self._cliente(self.admin)
-        resp = cliente.get(f"/api/auditoria/{evento.pk}/")
+        resp = cliente.get(f"/api2/auditoria/{evento.pk}/")
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
 
@@ -283,21 +283,21 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         cliente = self._cliente(self.admin)
 
         # 1. Por ID de usuario
-        resp_id = cliente.get(f"/api/auditoria/?usuario={self.tecnico.pk}")
+        resp_id = cliente.get(f"/api2/auditoria/?usuario={self.tecnico.pk}")
         self.assertEqual(resp_id.status_code, 200)
         ids_res = [r["id_auditoria"] for r in resp_id.json()["results"]]
         self.assertIn(e_tec.pk, ids_res)
         self.assertNotIn(e_admin.pk, ids_res)
 
         # 2. Por correo
-        resp_correo = cliente.get(f"/api/auditoria/?usuario={self.admin.correo}")
+        resp_correo = cliente.get(f"/api2/auditoria/?usuario={self.admin.correo}")
         self.assertEqual(resp_correo.status_code, 200)
         ids_res_correo = [r["id_auditoria"] for r in resp_correo.json()["results"]]
         self.assertIn(e_admin.pk, ids_res_correo)
         self.assertNotIn(e_tec.pk, ids_res_correo)
 
         # 3. Por id_usuario específico
-        resp_param = cliente.get(f"/api/auditoria/?id_usuario={self.tecnico.pk}")
+        resp_param = cliente.get(f"/api2/auditoria/?id_usuario={self.tecnico.pk}")
         self.assertEqual(resp_param.status_code, 200)
         ids_res_param = [r["id_auditoria"] for r in resp_param.json()["results"]]
         self.assertIn(e_tec.pk, ids_res_param)
@@ -450,7 +450,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         )
 
         cliente = self._cliente(self.admin)
-        resp = cliente.get(f"/api/auditoria/?activo={self.activo1.codigo_inventario}")
+        resp = cliente.get(f"/api2/auditoria/?activo={self.activo1.codigo_inventario}")
         self.assertEqual(resp.status_code, 200)
 
         encontrados = {r["id_auditoria"] for r in resp.json()["results"]}
@@ -523,14 +523,14 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         cliente = self._cliente(self.admin)
 
         # Consultar activo 1: debe contener e_asig_1 y NO e_ticket_2
-        resp1 = cliente.get(f"/api/auditoria/?activo={self.activo1.codigo_inventario}")
+        resp1 = cliente.get(f"/api2/auditoria/?activo={self.activo1.codigo_inventario}")
         self.assertEqual(resp1.status_code, 200)
         ids1 = {r["id_auditoria"] for r in resp1.json()["results"]}
         self.assertIn(e_asig_1.pk, ids1)
         self.assertNotIn(e_ticket_2.pk, ids1)
 
         # Consultar activo 2: debe contener e_ticket_2 y NO e_asig_1
-        resp2 = cliente.get(f"/api/auditoria/?activo={self.activo2.codigo_inventario}")
+        resp2 = cliente.get(f"/api2/auditoria/?activo={self.activo2.codigo_inventario}")
         self.assertEqual(resp2.status_code, 200)
         ids2 = {r["id_auditoria"] for r in resp2.json()["results"]}
         self.assertIn(e_ticket_2.pk, ids2)
@@ -557,7 +557,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         )
 
         cliente = self._cliente(self.admin)
-        resp = cliente.get(f"/api/auditoria/?activo={self.activo1.codigo_inventario}")
+        resp = cliente.get(f"/api2/auditoria/?activo={self.activo1.codigo_inventario}")
         self.assertEqual(resp.status_code, 200)
 
         ids = {r["id_auditoria"] for r in resp.json()["results"]}
@@ -583,7 +583,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
 
         cliente = self._cliente(self.admin)
         # Combinar activo1 + admin
-        resp = cliente.get(f"/api/auditoria/?activo={self.activo1.codigo_inventario}&usuario={self.admin.pk}")
+        resp = cliente.get(f"/api2/auditoria/?activo={self.activo1.codigo_inventario}&usuario={self.admin.pk}")
         self.assertEqual(resp.status_code, 200)
 
         ids = [r["id_auditoria"] for r in resp.json()["results"]]
@@ -594,7 +594,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
 
     def test_11_busqueda_sin_coincidencias_retorna_resultado_vacio(self):
         cliente = self._cliente(self.admin)
-        resp = cliente.get("/api/auditoria/?activo=ACT-INEXISTENTE-999")
+        resp = cliente.get("/api2/auditoria/?activo=ACT-INEXISTENTE-999")
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
 
@@ -617,7 +617,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         cliente = self._cliente(self.admin)
 
         # 1. Página válida
-        resp = cliente.get("/api/auditoria/?modulo=TEST_PAGE&page=1&page_size=2")
+        resp = cliente.get("/api2/auditoria/?modulo=TEST_PAGE&page=1&page_size=2")
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
         self.assertEqual(data["count"], 5)
@@ -627,25 +627,25 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         self.assertEqual(len(data["results"]), 2)
 
         # 2. Página inválida (no numérica o menor a 1)
-        resp_inv = cliente.get("/api/auditoria/?page=0")
+        resp_inv = cliente.get("/api2/auditoria/?page=0")
         self.assertEqual(resp_inv.status_code, 400)
         self.assertIn("page", resp_inv.json())
 
-        resp_text = cliente.get("/api/auditoria/?page=abc")
+        resp_text = cliente.get("/api2/auditoria/?page=abc")
         self.assertEqual(resp_text.status_code, 400)
 
         # 3. Tamaño de página inválido
-        resp_size = cliente.get("/api/auditoria/?page_size=200")
+        resp_size = cliente.get("/api2/auditoria/?page_size=200")
         self.assertEqual(resp_size.status_code, 400)
         self.assertIn("page_size", resp_size.json())
 
         # 4. Página mayor a total_pages
-        resp_over = cliente.get("/api/auditoria/?modulo=TEST_PAGE&page=10&page_size=2")
+        resp_over = cliente.get("/api2/auditoria/?modulo=TEST_PAGE&page=10&page_size=2")
         self.assertEqual(resp_over.status_code, 400)
         self.assertIn("page", resp_over.json())
 
         # 5. id_usuario no numérico
-        resp_uid = cliente.get("/api/auditoria/?id_usuario=no_es_id")
+        resp_uid = cliente.get("/api2/auditoria/?id_usuario=no_es_id")
         self.assertEqual(resp_uid.status_code, 400)
         self.assertIn("id_usuario", resp_uid.json())
 
@@ -663,20 +663,20 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
 
         cliente = self._cliente(self.admin)
 
-        # 1. Intentar POST en /api/auditoria/
-        resp_post = cliente.post("/api/auditoria/", {"detalle_evento": "Inyección no autorizada"}, format="json")
+        # 1. Intentar POST en /api2/auditoria/
+        resp_post = cliente.post("/api2/auditoria/", {"detalle_evento": "Inyección no autorizada"}, format="json")
         self.assertEqual(resp_post.status_code, 405)
 
-        # 2. Intentar PUT en /api/auditoria/{id}/
-        resp_put = cliente.put(f"/api/auditoria/{evento.pk}/", {"detalle_evento": "Modificación alterada"}, format="json")
+        # 2. Intentar PUT en /api2/auditoria/{id}/
+        resp_put = cliente.put(f"/api2/auditoria/{evento.pk}/", {"detalle_evento": "Modificación alterada"}, format="json")
         self.assertEqual(resp_put.status_code, 405)
 
-        # 3. Intentar PATCH en /api/auditoria/{id}/
-        resp_patch = cliente.patch(f"/api/auditoria/{evento.pk}/", {"accion": "ALTERADA"}, format="json")
+        # 3. Intentar PATCH en /api2/auditoria/{id}/
+        resp_patch = cliente.patch(f"/api2/auditoria/{evento.pk}/", {"accion": "ALTERADA"}, format="json")
         self.assertEqual(resp_patch.status_code, 405)
 
-        # 4. Intentar DELETE en /api/auditoria/{id}/
-        resp_del = cliente.delete(f"/api/auditoria/{evento.pk}/")
+        # 4. Intentar DELETE en /api2/auditoria/{id}/
+        resp_del = cliente.delete(f"/api2/auditoria/{evento.pk}/")
         self.assertEqual(resp_del.status_code, 405)
 
         # 5. Comprobar que en PostgreSQL el registro permanece 100% inalterado
@@ -689,7 +689,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
 
         cliente = self._cliente(self.admin)
         for _ in range(3):
-            resp = cliente.get("/api/auditoria/")
+            resp = cliente.get("/api2/auditoria/")
             self.assertEqual(resp.status_code, 200)
 
         cantidad_final = BitacoraAuditoria.objects.count()
@@ -705,7 +705,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         cliente = self._cliente(self.admin)
         for parametro in ("activo", "codigo_inventario"):
             with self.subTest(parametro=parametro):
-                respuesta = cliente.get("/api/auditoria/", {parametro: self.activo2.codigo_inventario})
+                respuesta = cliente.get("/api2/auditoria/", {parametro: self.activo2.codigo_inventario})
                 self.assertEqual(respuesta.status_code, 200)
                 self.assertEqual([e["id_auditoria"] for e in respuesta.json()["results"]], [eventos[1].pk])
 
@@ -714,7 +714,7 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         self.tecnico.save(update_fields=["rut"])
         for actor in (self.admin, self.tecnico):
             registrar_auditoria(actor, "ACTIVOS", "CAMBIO", "activo", self.activo1.pk, "Cambio de prueba")
-        respuesta = self._cliente(self.admin).get("/api/auditoria/", {"usuario": str(self.admin.pk)})
+        respuesta = self._cliente(self.admin).get("/api2/auditoria/", {"usuario": str(self.admin.pk)})
         self.assertEqual(respuesta.status_code, 200)
         self.assertEqual({e["id_usuario"] for e in respuesta.json()["results"]}, {self.admin.pk})
 
@@ -723,29 +723,29 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
         for parametro in ("id_usuario", "usuario"):
             for valor in ("²", "١", "0", "2147483648", "9" * 5000):
                 with self.subTest(parametro=parametro, valor=valor[:20]):
-                    respuesta = cliente.get("/api/auditoria/", {parametro: valor})
+                    respuesta = cliente.get("/api2/auditoria/", {parametro: valor})
                     self.assertEqual(respuesta.status_code, 400)
                     self.assertIn(parametro, respuesta.json())
         for valor in ("-1", "1.5", "abc"):
-            self.assertEqual(cliente.get("/api/auditoria/", {"id_usuario": valor}).status_code, 400)
+            self.assertEqual(cliente.get("/api2/auditoria/", {"id_usuario": valor}).status_code, 400)
 
 
     def test_opciones_actor_busca_nombre_completo_y_no_expone_rut(self):
         registrar_auditoria(self.admin, "USUARIOS", "CAMBIO", "usuario", self.admin.pk, "Prueba")
         c = self._cliente(self.admin)
         for texto in ("Admin General", self.admin.correo):
-            respuesta = c.get("/api/auditoria/opciones/", {"tipo": "usuario", "search": texto})
+            respuesta = c.get("/api2/auditoria/opciones/", {"tipo": "usuario", "search": texto})
             self.assertEqual(respuesta.status_code, 200)
             self.assertEqual(respuesta.json()["results"], [{"id": self.admin.pk, "etiqueta": f"Admin General ({self.admin.correo})"}])
         self.assertNotIn("rut", str(respuesta.json()))
-        self.assertEqual(self._cliente(self.tecnico).get("/api/auditoria/opciones/", {"tipo": "usuario"}).status_code, 403)
+        self.assertEqual(self._cliente(self.tecnico).get("/api2/auditoria/opciones/", {"tipo": "usuario"}).status_code, 403)
 
     def test_opciones_equipo_busca_campos_y_devuelve_codigo_exacto(self):
         for texto in (self.activo1.codigo_inventario, self.activo1.numero_serie, self.modelo.nombre, self.marca.nombre):
-            respuesta = self._cliente(self.admin).get("/api/auditoria/opciones/", {"tipo": "activo", "search": texto})
+            respuesta = self._cliente(self.admin).get("/api2/auditoria/opciones/", {"tipo": "activo", "search": texto})
             self.assertEqual(respuesta.status_code, 200)
             self.assertIn(self.activo1.codigo_inventario, [v["codigo"] for v in respuesta.json()["results"]])
-        self.assertEqual(self._cliente(self.admin).get("/api/auditoria/opciones/", {"tipo": "activo", "search": "NO_EXISTE"}).json()["results"], [])
+        self.assertEqual(self._cliente(self.admin).get("/api2/auditoria/opciones/", {"tipo": "activo", "search": "NO_EXISTE"}).json()["results"], [])
 
     def test_opciones_limite_permisos_validacion_y_solo_lectura(self):
         for i in range(21):
@@ -754,12 +754,12 @@ class BitacoraAuditoriaPostgreSQLE2ETests(TransactionTestCase):
                                   id_estado_activo=self.estado_disponible, valor_adquisicion=1)
         c = self._cliente(self.admin)
         count = BitacoraAuditoria.objects.count()
-        respuesta = c.get("/api/auditoria/opciones/", {"tipo": "activo", "search": "LIM-"})
+        respuesta = c.get("/api2/auditoria/opciones/", {"tipo": "activo", "search": "LIM-"})
         self.assertEqual(len(respuesta.json()["results"]), 20)
         self.assertTrue(respuesta.json()["has_more"])
-        self.assertEqual(c.get("/api/auditoria/opciones/", {"tipo": "invalid"}).status_code, 400)
-        self.assertEqual(c.get("/api/auditoria/opciones/", {"tipo": "activo", "search": "a" * 121}).status_code, 400)
-        self.assertEqual(c.post("/api/auditoria/opciones/", {}).status_code, 405)
+        self.assertEqual(c.get("/api2/auditoria/opciones/", {"tipo": "invalid"}).status_code, 400)
+        self.assertEqual(c.get("/api2/auditoria/opciones/", {"tipo": "activo", "search": "a" * 121}).status_code, 400)
+        self.assertEqual(c.post("/api2/auditoria/opciones/", {}).status_code, 405)
         RolPermiso.objects.filter(rol__nombre="Administrador del sistema", permiso__codigo="AUDITORIA_CONSULTAR").delete()
-        self.assertEqual(c.get("/api/auditoria/opciones/", {"tipo": "activo"}).status_code, 403)
+        self.assertEqual(c.get("/api2/auditoria/opciones/", {"tipo": "activo"}).status_code, 403)
         self.assertEqual(BitacoraAuditoria.objects.count(), count)

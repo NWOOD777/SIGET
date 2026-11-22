@@ -1,6 +1,6 @@
 # Identificar un equipo por etiqueta o serie
 
-`GET /api/activos/identificar/`
+`GET /api1/activos/identificar/`
 
 Consulta exacta para Administrador del sistema y Técnico de soporte. La autorización
 se verifica mediante los roles del usuario en PostgreSQL. La respuesta contiene la
@@ -21,7 +21,7 @@ mayúsculas; la serie conserva la coincidencia exacta registrada.
 Ejemplo:
 
 ```http
-GET /api/activos/identificar/?identificador=ACT-0001&id_solicitud=12
+GET /api1/activos/identificar/?identificador=ACT-0001&id_solicitud=12
 ```
 
 La respuesta `200` utiliza el mismo formato de la

@@ -12,8 +12,8 @@ urlpatterns = [
     path("solicitudes/", include("api_activos_asignaciones.asignaciones.web_urls")),
     path("tickets/", include("api_service_desk_taller.tickets.web_urls")),
     path("notificaciones/", include("notificaciones.web_urls")),
-    path("api/usuarios/", include("api_identidad_usuarios.api_urls")),
-    path("api/", include("api_activos_asignaciones.urls")),
-    path("api/", include("api_service_desk_taller.urls")),
+    path("api3/usuarios/", include("api_identidad_usuarios.api_urls")),
+    path("api1/", include("api_activos_asignaciones.urls")),
+    path("api2/", include("api_service_desk_taller.urls")),
     path("", inicio, name="inicio"),
 ]

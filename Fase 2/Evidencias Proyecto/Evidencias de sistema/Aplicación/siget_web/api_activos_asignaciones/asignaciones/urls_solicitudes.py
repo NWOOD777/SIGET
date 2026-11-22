@@ -1,6 +1,6 @@
 """
 Rutas URL para la API REST de Solicitudes de Asignación.
-Contratos oficiales según Anexo B de Arquitectura: /api/solicitudes-asignacion/*
+Contratos oficiales según Anexo B de Arquitectura: /api1/solicitudes-asignacion/*
 """
 from django.urls import path
 

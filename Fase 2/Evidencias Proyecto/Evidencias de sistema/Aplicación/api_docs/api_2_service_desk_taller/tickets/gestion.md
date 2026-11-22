@@ -6,7 +6,7 @@ utiliza un token Bearer.
 
 ## Asignar o reasignar
 
-`POST /api/tickets/{id}/asignar/`
+`POST /api2/tickets/{id}/asignar/`
 
 Requiere **Administrador del sistema** y `TICKET_ASIGNAR`:
 
@@ -20,7 +20,7 @@ resuelto o cerrado. Devuelve `200` con el ticket actualizado y conserva su estad
 
 ## Tomar un ticket disponible
 
-`POST /api/tickets/{id}/tomar/`
+`POST /api2/tickets/{id}/tomar/`
 
 Requiere **Técnico de soporte** y `TICKET_ATENDER`. Se envía sin cuerpo o con `{}`.
 Solo se puede tomar un ticket **Abierto y sin responsable**. El servidor asigna
@@ -28,12 +28,12 @@ al técnico autenticado y devuelve `200` con el ticket, todavía **Abierto**.
 Si dos técnicos intentan tomarlo, solo uno puede completar la asignación.
 
 Los tickets disponibles se consultan con
-`GET /api/tickets/?estado=Abierto&sin_asignar=true`. El filtro `sin_asignar`
+`GET /api2/tickets/?estado=Abierto&sin_asignar=true`. El filtro `sin_asignar`
 admite `true` o `false`; otros valores devuelven `400`.
 
 ## Registrar una atención
 
-`POST /api/tickets/{id}/atenciones/`
+`POST /api2/tickets/{id}/atenciones/`
 
 Requiere ser el Técnico responsable y contar con `TICKET_ATENDER`:
 
@@ -47,7 +47,7 @@ y **En Espera**. Devuelve `201` con `id_comentario`, `id_ticket`, `id_usuario`,
 
 ## Consultar mis mensajes enviados
 
-`GET /api/tickets/{id}/atenciones/`
+`GET /api2/tickets/{id}/atenciones/`
 
 Requiere **Técnico de soporte** y `TICKET_ATENDER`. Devuelve `200` con los
 mensajes enviados por el técnico autenticado en ese ticket, del más reciente
@@ -57,7 +57,7 @@ también funciona después de una reasignación o del cierre del ticket.
 
 ## Cambiar estado
 
-`PATCH /api/tickets/{id}/estado/`
+`PATCH /api2/tickets/{id}/estado/`
 
 Requiere ser el Técnico responsable y contar con `TICKET_ATENDER`:
 

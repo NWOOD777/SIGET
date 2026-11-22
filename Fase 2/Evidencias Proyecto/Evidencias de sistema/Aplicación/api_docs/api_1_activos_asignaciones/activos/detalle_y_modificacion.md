@@ -1,6 +1,6 @@
 # Consultar, modificar y eliminar un activo
 
-Ruta: `/api/activos/{id}/`
+Ruta: `/api1/activos/{id}/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

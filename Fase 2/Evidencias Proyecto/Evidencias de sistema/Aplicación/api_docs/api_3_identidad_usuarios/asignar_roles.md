@@ -1,6 +1,6 @@
 # Actualizar roles de un usuario
 
-Ruta: `/api/usuarios/{id}/roles/`
+Ruta: `/api3/usuarios/{id}/roles/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

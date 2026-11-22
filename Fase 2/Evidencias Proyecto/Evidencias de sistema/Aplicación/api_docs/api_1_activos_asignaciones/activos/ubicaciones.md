@@ -2,16 +2,16 @@
 
 Rutas:
 
-- `/api/activos/ubicaciones/`
-- `/api/activos/ubicaciones/{id}/`
+- `/api1/activos/ubicaciones/`
+- `/api1/activos/ubicaciones/{id}/`
 
 | Método | Ruta | Acceso | Respuesta correcta |
 |---|---|---|---|
-| `GET` | `/api/activos/ubicaciones/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, lista del catálogo (admite filtro opcional `?search=`). |
-| `POST` | `/api/activos/ubicaciones/` | Exclusivo `Administrador del sistema` activo. | `201`, ubicación creada y auditada. |
-| `GET` | `/api/activos/ubicaciones/{id}/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, detalle del registro. |
-| `PUT` / `PATCH` | `/api/activos/ubicaciones/{id}/` | Exclusivo `Administrador del sistema` activo. | `200`, ubicación actualizada y auditada. |
-| `DELETE` | `/api/activos/ubicaciones/{id}/` | Exclusivo `Administrador del sistema` activo. | `204` si no tiene referencias; `409` si existen activos registrados en la ubicación. |
+| `GET` | `/api1/activos/ubicaciones/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, lista del catálogo (admite filtro opcional `?search=`). |
+| `POST` | `/api1/activos/ubicaciones/` | Exclusivo `Administrador del sistema` activo. | `201`, ubicación creada y auditada. |
+| `GET` | `/api1/activos/ubicaciones/{id}/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, detalle del registro. |
+| `PUT` / `PATCH` | `/api1/activos/ubicaciones/{id}/` | Exclusivo `Administrador del sistema` activo. | `200`, ubicación actualizada y auditada. |
+| `DELETE` | `/api1/activos/ubicaciones/{id}/` | Exclusivo `Administrador del sistema` activo. | `204` si no tiene referencias; `409` si existen activos registrados en la ubicación. |
 
 ## Campos y reglas de identidad
 

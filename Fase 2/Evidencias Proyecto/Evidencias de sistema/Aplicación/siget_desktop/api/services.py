@@ -32,24 +32,24 @@ def _lista(value: Any) -> list[dict[str, Any]]:
 
 def obtener_perfil_actual() -> dict[str, Any]:
     """Consulta la identidad, roles y permisos efectivos del usuario actual."""
-    resultado = api_client.get("/api/usuarios/me/")
+    resultado = api_client.get("/api3/usuarios/me/")
     return _objeto(resultado)
 
 
 def listar_usuarios_rbac() -> list[dict[str, Any]]:
     """Consulta administrativa de usuarios y roles RBAC (exclusivo Administrador)."""
-    resultado = api_client.get("/api/usuarios/")
+    resultado = api_client.get("/api3/usuarios/")
     return _lista(resultado)
 
 
 def eliminar_usuario(id_usuario: int) -> dict[str, Any]:
     """Elimina una cuenta sin actividad de SIGET y de su proveedor de identidad."""
-    return _vacio_o_objeto(api_client.delete(f"/api/usuarios/{id_usuario}/"))
+    return _vacio_o_objeto(api_client.delete(f"/api3/usuarios/{id_usuario}/"))
 
 
 def cambiar_estado_usuario(id_usuario: int, activo: bool) -> dict[str, Any]:
     """Habilita o deshabilita el acceso local sin eliminar su historial."""
-    return _objeto(api_client.patch(f"/api/usuarios/{id_usuario}/", json={"activo": activo}))
+    return _objeto(api_client.patch(f"/api3/usuarios/{id_usuario}/", json={"activo": activo}))
 
 
 def aprovisionar_usuario(
@@ -69,19 +69,19 @@ def aprovisionar_usuario(
         "rut": rut,
         "rol": rol,
     }
-    resultado = api_client.post("/api/usuarios/aprovisionar/", json=payload)
+    resultado = api_client.post("/api3/usuarios/aprovisionar/", json=payload)
     return _objeto(resultado)
 
 
 def obtener_acceso_usuario(id_usuario: int) -> dict[str, Any]:
     """Consulta los roles y permisos efectivos consolidados de un usuario (exclusivo Administrador)."""
-    resultado = api_client.get(f"/api/usuarios/{id_usuario}/acceso/")
+    resultado = api_client.get(f"/api3/usuarios/{id_usuario}/acceso/")
     return _objeto(resultado)
 
 
 def listar_roles_rbac() -> list[dict[str, Any]]:
     """Consulta el catálogo de roles oficiales y sus permisos asociados (exclusivo Administrador)."""
-    resultado = api_client.get("/api/usuarios/roles/")
+    resultado = api_client.get("/api3/usuarios/roles/")
     return _lista(resultado)
 
 
@@ -91,13 +91,13 @@ def actualizar_roles_usuario(id_usuario: int, roles: list[str | int]) -> dict[st
     No permite dejar a una cuenta sin roles.
     """
     payload = {"roles": roles}
-    resultado = api_client.post(f"/api/usuarios/{id_usuario}/roles/", json=payload)
+    resultado = api_client.post(f"/api3/usuarios/{id_usuario}/roles/", json=payload)
     return _objeto(resultado)
 
 
 def retirar_rol_usuario(id_usuario: int, id_rol: int) -> dict[str, Any]:
     """Retira un rol específico asignado a un usuario (exclusivo Administrador)."""
-    resultado = api_client.delete(f"/api/usuarios/{id_usuario}/roles/{id_rol}/")
+    resultado = api_client.delete(f"/api3/usuarios/{id_usuario}/roles/{id_rol}/")
     return _objeto(resultado)
 
 
@@ -108,13 +108,13 @@ def asignar_permiso_rol(id_rol: int, id_permiso: int | None = None, codigo: str 
         payload["id_permiso"] = id_permiso
     if codigo:
         payload["codigo"] = codigo
-    resultado = api_client.post(f"/api/usuarios/roles/{id_rol}/permisos/", json=payload)
+    resultado = api_client.post(f"/api3/usuarios/roles/{id_rol}/permisos/", json=payload)
     return _objeto(resultado)
 
 
 def retirar_permiso_rol(id_rol: int, id_permiso: int) -> dict[str, Any]:
     """Retira un permiso de un rol oficial (exclusivo Administrador)."""
-    resultado = api_client.delete(f"/api/usuarios/roles/{id_rol}/permisos/{id_permiso}/")
+    resultado = api_client.delete(f"/api3/usuarios/roles/{id_rol}/permisos/{id_permiso}/")
     return _objeto(resultado)
 
 
@@ -136,7 +136,7 @@ def listar_activos(
         params["ubicacion"] = ubicacion
     if estado:
         params["estado"] = estado
-    resultado = api_client.get("/api/activos/", params=params)
+    resultado = api_client.get("/api1/activos/", params=params)
     return _lista(resultado)
 
 
@@ -147,7 +147,7 @@ def identificar_activo(identificador: str, *, id_solicitud: int | None = None, i
         params["id_solicitud"] = id_solicitud
     if id_asignacion is not None:
         params["id_asignacion"] = id_asignacion
-    resultado = _objeto(api_client.get("/api/activos/identificar/", params=params))
+    resultado = _objeto(api_client.get("/api1/activos/identificar/", params=params))
     if type(resultado.get("id_activo")) is not int or not isinstance(resultado.get("codigo_inventario"), str):
         raise ServerApiError("El servidor devolvió una ficha de equipo incompleta.")
     return resultado
@@ -155,49 +155,49 @@ def identificar_activo(identificador: str, *, id_solicitud: int | None = None, i
 
 def obtener_activo(id_activo: int) -> dict[str, Any]:
     """Consulta el detalle de un activo tecnológico."""
-    resultado = api_client.get(f"/api/activos/{id_activo}/")
+    resultado = api_client.get(f"/api1/activos/{id_activo}/")
     return _objeto(resultado)
 
 
 def crear_activo(datos: dict[str, Any]) -> dict[str, Any]:
     """Registra un nuevo activo tecnológico (exclusivo Administrador)."""
-    resultado = api_client.post("/api/activos/", json=datos)
+    resultado = api_client.post("/api1/activos/", json=datos)
     return _objeto(resultado)
 
 
 def actualizar_activo(id_activo: int, datos: dict[str, Any], parcial: bool = True) -> dict[str, Any]:
     """Modifica la información de un activo tecnológico (exclusivo Administrador)."""
     metodo = api_client.patch if parcial else api_client.put
-    resultado = metodo(f"/api/activos/{id_activo}/", json=datos)
+    resultado = metodo(f"/api1/activos/{id_activo}/", json=datos)
     return _objeto(resultado)
 
 
 def eliminar_activo(id_activo: int) -> dict[str, Any]:
     """Elimina un activo sin movimientos ni registros relacionados."""
-    return _vacio_o_objeto(api_client.delete(f"/api/activos/{id_activo}/"))
+    return _vacio_o_objeto(api_client.delete(f"/api1/activos/{id_activo}/"))
 
 
 def listar_categorias_activos(search: str | None = None) -> list[dict[str, Any]]:
     """Consulta el catálogo de categorías de activos TI."""
     if search and search.strip():
         resultado = api_client.get(
-            "/api/activos/categorias/",
+            "/api1/activos/categorias/",
             params={"search": search.strip()},
         )
     else:
-        resultado = api_client.get("/api/activos/categorias/")
+        resultado = api_client.get("/api1/activos/categorias/")
     return _lista(resultado)
 
 
 def obtener_categoria_activo(id_categoria: int) -> dict[str, Any]:
     """Consulta el detalle de una categoría de activo TI."""
-    resultado = api_client.get(f"/api/activos/categorias/{id_categoria}/")
+    resultado = api_client.get(f"/api1/activos/categorias/{id_categoria}/")
     return _objeto(resultado)
 
 
 def crear_categoria_activo(datos: dict[str, Any]) -> dict[str, Any]:
     """Registra una nueva categoría de activo TI (exclusivo Administrador)."""
-    resultado = api_client.post("/api/activos/categorias/", json=datos)
+    resultado = api_client.post("/api1/activos/categorias/", json=datos)
     return _objeto(resultado)
 
 
@@ -206,13 +206,13 @@ def actualizar_categoria_activo(
 ) -> dict[str, Any]:
     """Modifica una categoría de activo TI (exclusivo Administrador)."""
     metodo = api_client.patch if parcial else api_client.put
-    resultado = metodo(f"/api/activos/categorias/{id_categoria}/", json=datos)
+    resultado = metodo(f"/api1/activos/categorias/{id_categoria}/", json=datos)
     return _objeto(resultado)
 
 
 def eliminar_categoria_activo(id_categoria: int) -> dict[str, Any]:
     """Elimina una categoría de activo TI sin referencias (exclusivo Administrador)."""
-    resultado = api_client.delete(f"/api/activos/categorias/{id_categoria}/")
+    resultado = api_client.delete(f"/api1/activos/categorias/{id_categoria}/")
     return _vacio_o_objeto(resultado)
 
 
@@ -220,23 +220,23 @@ def listar_marcas_activos(search: str | None = None) -> list[dict[str, Any]]:
     """Consulta el catálogo de marcas de activos TI."""
     if search and search.strip():
         resultado = api_client.get(
-            "/api/activos/marcas/",
+            "/api1/activos/marcas/",
             params={"search": search.strip()},
         )
     else:
-        resultado = api_client.get("/api/activos/marcas/")
+        resultado = api_client.get("/api1/activos/marcas/")
     return _lista(resultado)
 
 
 def obtener_marca_activo(id_marca: int) -> dict[str, Any]:
     """Consulta el detalle de una marca de activo TI."""
-    resultado = api_client.get(f"/api/activos/marcas/{id_marca}/")
+    resultado = api_client.get(f"/api1/activos/marcas/{id_marca}/")
     return _objeto(resultado)
 
 
 def crear_marca_activo(datos: dict[str, Any]) -> dict[str, Any]:
     """Registra una nueva marca de activo TI (exclusivo Administrador)."""
-    resultado = api_client.post("/api/activos/marcas/", json=datos)
+    resultado = api_client.post("/api1/activos/marcas/", json=datos)
     return _objeto(resultado)
 
 
@@ -245,13 +245,13 @@ def actualizar_marca_activo(
 ) -> dict[str, Any]:
     """Modifica una marca de activo TI (exclusivo Administrador)."""
     metodo = api_client.patch if parcial else api_client.put
-    resultado = metodo(f"/api/activos/marcas/{id_marca}/", json=datos)
+    resultado = metodo(f"/api1/activos/marcas/{id_marca}/", json=datos)
     return _objeto(resultado)
 
 
 def eliminar_marca_activo(id_marca: int) -> dict[str, Any]:
     """Elimina una marca de activo TI sin referencias (exclusivo Administrador)."""
-    resultado = api_client.delete(f"/api/activos/marcas/{id_marca}/")
+    resultado = api_client.delete(f"/api1/activos/marcas/{id_marca}/")
     return _vacio_o_objeto(resultado)
 
 
@@ -259,23 +259,23 @@ def listar_modelos_activos(search: str | None = None) -> list[dict[str, Any]]:
     """Consulta el catálogo de modelos de activos TI."""
     if search and search.strip():
         resultado = api_client.get(
-            "/api/activos/modelos/",
+            "/api1/activos/modelos/",
             params={"search": search.strip()},
         )
     else:
-        resultado = api_client.get("/api/activos/modelos/")
+        resultado = api_client.get("/api1/activos/modelos/")
     return _lista(resultado)
 
 
 def obtener_modelo_activo(id_modelo: int) -> dict[str, Any]:
     """Consulta el detalle de un modelo de activo TI."""
-    resultado = api_client.get(f"/api/activos/modelos/{id_modelo}/")
+    resultado = api_client.get(f"/api1/activos/modelos/{id_modelo}/")
     return _objeto(resultado)
 
 
 def crear_modelo_activo(datos: dict[str, Any]) -> dict[str, Any]:
     """Registra un nuevo modelo de activo TI (exclusivo Administrador)."""
-    resultado = api_client.post("/api/activos/modelos/", json=datos)
+    resultado = api_client.post("/api1/activos/modelos/", json=datos)
     return _objeto(resultado)
 
 
@@ -284,13 +284,13 @@ def actualizar_modelo_activo(
 ) -> dict[str, Any]:
     """Modifica un modelo de activo TI (exclusivo Administrador)."""
     metodo = api_client.patch if parcial else api_client.put
-    resultado = metodo(f"/api/activos/modelos/{id_modelo}/", json=datos)
+    resultado = metodo(f"/api1/activos/modelos/{id_modelo}/", json=datos)
     return _objeto(resultado)
 
 
 def eliminar_modelo_activo(id_modelo: int) -> dict[str, Any]:
     """Elimina un modelo de activo TI sin referencias (exclusivo Administrador)."""
-    resultado = api_client.delete(f"/api/activos/modelos/{id_modelo}/")
+    resultado = api_client.delete(f"/api1/activos/modelos/{id_modelo}/")
     return _vacio_o_objeto(resultado)
 
 
@@ -298,23 +298,23 @@ def listar_ubicaciones_activos(search: str | None = None) -> list[dict[str, Any]
     """Consulta el catálogo de ubicaciones físicas de activos TI."""
     if search and search.strip():
         resultado = api_client.get(
-            "/api/activos/ubicaciones/",
+            "/api1/activos/ubicaciones/",
             params={"search": search.strip()},
         )
     else:
-        resultado = api_client.get("/api/activos/ubicaciones/")
+        resultado = api_client.get("/api1/activos/ubicaciones/")
     return _lista(resultado)
 
 
 def obtener_ubicacion_activo(id_ubicacion: int) -> dict[str, Any]:
     """Consulta el detalle de una ubicación física de activo TI."""
-    resultado = api_client.get(f"/api/activos/ubicaciones/{id_ubicacion}/")
+    resultado = api_client.get(f"/api1/activos/ubicaciones/{id_ubicacion}/")
     return _objeto(resultado)
 
 
 def crear_ubicacion_activo(datos: dict[str, Any]) -> dict[str, Any]:
     """Registra una nueva ubicación física de activo TI (exclusivo Administrador)."""
-    resultado = api_client.post("/api/activos/ubicaciones/", json=datos)
+    resultado = api_client.post("/api1/activos/ubicaciones/", json=datos)
     return _objeto(resultado)
 
 
@@ -323,19 +323,19 @@ def actualizar_ubicacion_activo(
 ) -> dict[str, Any]:
     """Modifica una ubicación física de activo TI (exclusivo Administrador)."""
     metodo = api_client.patch if parcial else api_client.put
-    resultado = metodo(f"/api/activos/ubicaciones/{id_ubicacion}/", json=datos)
+    resultado = metodo(f"/api1/activos/ubicaciones/{id_ubicacion}/", json=datos)
     return _objeto(resultado)
 
 
 def eliminar_ubicacion_activo(id_ubicacion: int) -> dict[str, Any]:
     """Elimina una ubicación física de activo TI sin referencias (exclusivo Administrador)."""
-    resultado = api_client.delete(f"/api/activos/ubicaciones/{id_ubicacion}/")
+    resultado = api_client.delete(f"/api1/activos/ubicaciones/{id_ubicacion}/")
     return _vacio_o_objeto(resultado)
 
 
 def listar_estados_activos() -> list[dict[str, Any]]:
     """Consulta el catálogo de estados de activos TI."""
-    resultado = api_client.get("/api/activos/estados/")
+    resultado = api_client.get("/api1/activos/estados/")
     return _lista(resultado)
 
 
@@ -354,32 +354,32 @@ def listar_solicitudes(
         params["categoria"] = categoria
     if search:
         params["search"] = search
-    resultado = api_client.get("/api/solicitudes-asignacion/", params=params)
+    resultado = api_client.get("/api1/solicitudes-asignacion/", params=params)
     return _lista(resultado)
 
 
 def obtener_solicitud(id_solicitud: int) -> dict[str, Any]:
     """Consulta el detalle de una solicitud de asignación específica."""
-    resultado = api_client.get(f"/api/solicitudes-asignacion/{id_solicitud}/")
+    resultado = api_client.get(f"/api1/solicitudes-asignacion/{id_solicitud}/")
     return _objeto(resultado)
 
 
 def aprobar_solicitud(id_solicitud: int) -> dict[str, Any]:
     """Aprueba una solicitud de asignación pendiente (exclusivo Administrador)."""
-    resultado = api_client.post(f"/api/solicitudes-asignacion/{id_solicitud}/aprobar/")
+    resultado = api_client.post(f"/api1/solicitudes-asignacion/{id_solicitud}/aprobar/")
     return _objeto(resultado)
 
 
 def rechazar_solicitud(id_solicitud: int, motivo_rechazo: str) -> dict[str, Any]:
     """Rechaza una solicitud de asignación con su motivo (exclusivo Administrador)."""
     payload = {"motivo_rechazo": motivo_rechazo}
-    resultado = api_client.post(f"/api/solicitudes-asignacion/{id_solicitud}/rechazar/", json=payload)
+    resultado = api_client.post(f"/api1/solicitudes-asignacion/{id_solicitud}/rechazar/", json=payload)
     return _objeto(resultado)
 
 
 def listar_estados_solicitudes() -> list[dict[str, Any]]:
     """Consulta el catálogo de estados de solicitudes de asignación."""
-    resultado = api_client.get("/api/solicitudes-asignacion/estados/")
+    resultado = api_client.get("/api1/solicitudes-asignacion/estados/")
     return _lista(resultado)
 
 
@@ -401,13 +401,13 @@ def listar_asignaciones(
         params["usuario"] = usuario
     if search:
         params["search"] = search
-    resultado = api_client.get("/api/asignaciones/", params=params)
+    resultado = api_client.get("/api1/asignaciones/", params=params)
     return _lista(resultado)
 
 
 def obtener_asignacion(id_asignacion: int) -> dict[str, Any]:
     """Consulta el detalle de una asignación específica."""
-    resultado = api_client.get(f"/api/asignaciones/{id_asignacion}/")
+    resultado = api_client.get(f"/api1/asignaciones/{id_asignacion}/")
     return _objeto(resultado)
 
 
@@ -423,7 +423,7 @@ def registrar_entrega_solicitud(
     payload: dict[str, Any] = {"id_activo": id_activo}
     if fecha_devolucion_prevista:
         payload["fecha_devolucion_prevista"] = fecha_devolucion_prevista
-    resultado = api_client.post(f"/api/solicitudes-asignacion/{id_solicitud}/entregar/", json=payload)
+    resultado = api_client.post(f"/api1/solicitudes-asignacion/{id_solicitud}/entregar/", json=payload)
     return _objeto(resultado)
 
 
@@ -445,13 +445,13 @@ def registrar_devolucion_asignacion(
         payload["observaciones"] = observaciones
     if id_ticket_asociado is not None:
         payload["id_ticket_asociado"] = id_ticket_asociado
-    resultado = api_client.post(f"/api/asignaciones/{id_asignacion}/devolucion/", json=payload)
+    resultado = api_client.post(f"/api1/asignaciones/{id_asignacion}/devolucion/", json=payload)
     return _objeto(resultado)
 
 
 def listar_estados_asignaciones() -> list[dict[str, Any]]:
     """Consulta el catálogo de estados de asignación."""
-    resultado = api_client.get("/api/asignaciones/estados/")
+    resultado = api_client.get("/api1/asignaciones/estados/")
     return _lista(resultado)
 
 
@@ -473,31 +473,31 @@ def listar_tickets(
         params["search"] = search
     if activo:
         params["activo"] = activo
-    resultado = api_client.get("/api/tickets/", params=params)
+    resultado = api_client.get("/api2/tickets/", params=params)
     return _lista(resultado)
 
 
 def obtener_ticket(id_ticket: int) -> dict[str, Any]:
     """Consulta el detalle de un ticket de soporte."""
-    resultado = api_client.get(f"/api/tickets/{id_ticket}/")
+    resultado = api_client.get(f"/api2/tickets/{id_ticket}/")
     return _objeto(resultado)
 
 
 def listar_prioridades_tickets() -> list[dict[str, Any]]:
     """Consulta el catálogo de prioridades de tickets."""
-    resultado = api_client.get("/api/tickets/prioridades/")
+    resultado = api_client.get("/api2/tickets/prioridades/")
     return _lista(resultado)
 
 
 def listar_estados_tickets() -> list[dict[str, Any]]:
     """Consulta el catálogo de estados de tickets."""
-    resultado = api_client.get("/api/tickets/estados/")
+    resultado = api_client.get("/api2/tickets/estados/")
     return _lista(resultado)
 
 
 def listar_sla_tickets() -> list[dict[str, Any]]:
     """Consulta las políticas de tiempos de respuesta y resolución (SLA)."""
-    resultado = api_client.get("/api/tickets/sla/")
+    resultado = api_client.get("/api2/tickets/sla/")
     return _lista(resultado)
 
 
@@ -508,13 +508,13 @@ def listar_sla_tickets() -> list[dict[str, Any]]:
 
 def listar_ordenes_trabajo() -> list[dict[str, Any]]:
     """Consulta las órdenes de trabajo mediante la API REST."""
-    resultado = api_client.get("/api/ordenes-trabajo/")
+    resultado = api_client.get("/api2/ordenes-trabajo/")
     return _lista(resultado)
 
 def listar_tecnicos_ordenes_trabajo() -> list[dict[str, Any]]:
     """Lista los técnicos activos disponibles para reasignar una OT."""
     resultado = api_client.get(
-        "/api/ordenes-trabajo/tecnicos-disponibles/"
+        "/api2/ordenes-trabajo/tecnicos-disponibles/"
     )
     return _lista(resultado)
 
@@ -531,14 +531,14 @@ def crear_orden_trabajo(
         "procedimiento_inicial": procedimiento_inicial,
         "es_reparable": es_reparable,
     }
-    resultado = api_client.post("/api/ordenes-trabajo/", json=payload)
+    resultado = api_client.post("/api2/ordenes-trabajo/", json=payload)
     return _objeto(resultado)
 
 
 def iniciar_reparacion(id_orden: int) -> dict[str, Any]:
     """Solicita al backend el inicio de la reparación de una OT."""
     resultado = api_client.post(
-        f"/api/ordenes-trabajo/{id_orden}/iniciar-reparacion/"
+        f"/api2/ordenes-trabajo/{id_orden}/iniciar-reparacion/"
     )
     return _objeto(resultado)
 
@@ -552,7 +552,7 @@ def completar_orden_trabajo(id_orden: int, *, resultado: str, solucion_aplicada:
     for campo, valor in (("solucion_aplicada", solucion_aplicada), ("pruebas_realizadas", pruebas_realizadas), ("informe_descarte", informe_descarte)):
         if valor is not None:
             payload[campo] = valor
-    return _objeto(api_client.post(f"/api/ordenes-trabajo/{id_orden}/completar/", json=payload))
+    return _objeto(api_client.post(f"/api2/ordenes-trabajo/{id_orden}/completar/", json=payload))
 
 
 def pausar_orden_trabajo(
@@ -565,7 +565,7 @@ def pausar_orden_trabajo(
         raise ValueError("La justificación de la pausa es obligatoria.")
 
     resultado = api_client.post(
-        f"/api/ordenes-trabajo/{id_orden}/pausar/",
+        f"/api2/ordenes-trabajo/{id_orden}/pausar/",
         json={"justificacion": justificacion},
     )
     return _objeto(resultado)
@@ -585,7 +585,7 @@ def reasignar_orden_trabajo(
         raise ValueError("Debes indicar un ID de técnico válido.")
 
     resultado = api_client.post(
-        f"/api/ordenes-trabajo/{id_orden}/reasignar/",
+        f"/api2/ordenes-trabajo/{id_orden}/reasignar/",
         json={
             "id_tecnico_responsable": id_tecnico_responsable,
             "observaciones": observaciones,
@@ -597,7 +597,7 @@ def reasignar_orden_trabajo(
 def reanudar_orden_trabajo(id_orden: int) -> dict[str, Any]:
     """Reanuda una OT pausada."""
     resultado = api_client.post(
-        f"/api/ordenes-trabajo/{id_orden}/reanudar/"
+        f"/api2/ordenes-trabajo/{id_orden}/reanudar/"
     )
     return _objeto(resultado)
 
@@ -605,7 +605,7 @@ def reanudar_orden_trabajo(id_orden: int) -> dict[str, Any]:
 def obtener_historial_activo(search: str) -> dict[str, Any]:
     """Consulta la trazabilidad de un activo mediante la API REST."""
     resultado = api_client.get(
-        "/api/activos/historial/",
+        "/api1/activos/historial/",
         params={"search": search},
     )
     return _objeto(resultado)
@@ -614,7 +614,7 @@ def obtener_historial_orden_trabajo(
     id_orden: int,
 ) -> list[dict[str, Any]]:
     resultado = api_client.get(
-        f"/api/ordenes-trabajo/{id_orden}/historial/"
+        f"/api2/ordenes-trabajo/{id_orden}/historial/"
     )
     return _lista(resultado)
 
@@ -624,7 +624,7 @@ def listar_repuestos_orden(
 ) -> dict[str, Any]:
     """Consulta los repuestos asociados a una orden de trabajo."""
     resultado = api_client.get(
-        f"/api/ordenes-trabajo/{id_orden}/repuestos/"
+        f"/api2/ordenes-trabajo/{id_orden}/repuestos/"
     )
     return _objeto(resultado)
 
@@ -642,7 +642,7 @@ def asignar_repuesto_orden(
         raise ValueError("La cantidad debe ser mayor que cero.")
 
     resultado = api_client.post(
-        f"/api/ordenes-trabajo/{id_orden}/repuestos/",
+        f"/api2/ordenes-trabajo/{id_orden}/repuestos/",
         json={
             "id_repuesto": id_repuesto,
             "cantidad": cantidad,
@@ -666,7 +666,7 @@ def anular_asignacion_repuesto_orden(
         raise ValueError("Debes indicar el motivo de anulación.")
 
     resultado = api_client.post(
-        f"/api/ordenes-trabajo/{id_orden}/repuestos/"
+        f"/api2/ordenes-trabajo/{id_orden}/repuestos/"
         f"{id_orden_repuesto}/anular/",
         json={"motivo": motivo},
     )
@@ -698,44 +698,44 @@ def consultar_bitacora_auditoria(
     if activo and activo.strip():
         params["activo"] = activo.strip()
 
-    resultado = api_client.get("/api/auditoria/", params=params)
+    resultado = api_client.get("/api2/auditoria/", params=params)
     return _objeto(resultado)
 
 
 def buscar_opciones_auditoria(tipo: str, search: str = "") -> dict[str, Any]:
     """Busca etiquetas legibles de actores o equipos para los filtros de auditoría."""
-    return _objeto(api_client.get("/api/auditoria/opciones/", params={"tipo": tipo, "search": search}))
+    return _objeto(api_client.get("/api2/auditoria/opciones/", params={"tipo": tipo, "search": search}))
 
 
 def actualizar_identificacion_usuario(id_usuario: int, rut: str) -> dict[str, Any]:
     """Actualiza el RUT en la ficha administrativa de una cuenta existente."""
-    return _objeto(api_client.patch(f"/api/usuarios/{id_usuario}/identificacion/", json={"rut": rut}))
+    return _objeto(api_client.patch(f"/api3/usuarios/{id_usuario}/identificacion/", json={"rut": rut}))
 
 
 
 def tomar_ticket(id_ticket: int) -> dict[str, Any]:
     """Toma para el Técnico autenticado un ticket Abierto y sin responsable."""
-    return _objeto(api_client.post(f"/api/tickets/{id_ticket}/tomar/", json={}))
+    return _objeto(api_client.post(f"/api2/tickets/{id_ticket}/tomar/", json={}))
 
 
 def listar_atenciones_propias(id_ticket: int) -> list[dict[str, Any]]:
     """Consulta los mensajes que el técnico envió en el ticket."""
-    return _lista(api_client.get(f"/api/tickets/{id_ticket}/atenciones/"))
+    return _lista(api_client.get(f"/api2/tickets/{id_ticket}/atenciones/"))
 
 
 def registrar_atencion_ticket(id_ticket: int, mensaje: str) -> dict[str, Any]:
     """Registra una atención del Técnico responsable sin cambiar el estado."""
-    return _objeto(api_client.post(f"/api/tickets/{id_ticket}/atenciones/", json={"mensaje": mensaje}))
+    return _objeto(api_client.post(f"/api2/tickets/{id_ticket}/atenciones/", json={"mensaje": mensaje}))
 
 
 def cambiar_estado_ticket(id_ticket: int, id_estado_ticket: int, mensaje: str) -> dict[str, Any]:
     """Solicita una transición de estado al backend con su justificación."""
-    return _objeto(api_client.patch(f"/api/tickets/{id_ticket}/estado/", json={"id_estado_ticket": id_estado_ticket, "mensaje": mensaje}))
+    return _objeto(api_client.patch(f"/api2/tickets/{id_ticket}/estado/", json={"id_estado_ticket": id_estado_ticket, "mensaje": mensaje}))
 
 
 def asignar_ticket(id_ticket: int, id_tecnico_asignado: int, motivo: str) -> dict[str, Any]:
     """Asigna o reasigna un responsable mediante la administración de tickets."""
-    return _objeto(api_client.post(f"/api/tickets/{id_ticket}/asignar/", json={"id_tecnico_asignado": id_tecnico_asignado, "motivo": motivo}))
+    return _objeto(api_client.post(f"/api2/tickets/{id_ticket}/asignar/", json={"id_tecnico_asignado": id_tecnico_asignado, "motivo": motivo}))
 
 
 
@@ -744,7 +744,7 @@ def asignar_ticket(id_ticket: int, id_tecnico_asignado: int, motivo: str) -> dic
 def registrar_ingreso_repuesto(datos: dict[str, Any]) -> dict[str, Any]:
     """Registra una compra de repuestos (exclusivo Administrador)."""
     resultado = api_client.post(
-        "/api/repuestos/ingresos/",
+        "/api2/repuestos/ingresos/",
         json=datos,
     )
     return _objeto(resultado)
@@ -760,7 +760,7 @@ def listar_repuestos(
         params["search"] = busqueda.strip()
 
     resultado = api_client.get(
-        "/api/repuestos/",
+        "/api2/repuestos/",
         params=params,
     )
 
@@ -769,7 +769,7 @@ def listar_repuestos(
 
 def listar_alertas_repuestos() -> dict[str, Any]:
     """Consulta los repuestos con stock crítico (Administrador)."""
-    resultado = api_client.get("/api/repuestos/alertas/")
+    resultado = api_client.get("/api2/repuestos/alertas/")
     return _objeto(resultado)
 
 
@@ -779,7 +779,7 @@ def actualizar_stock_minimo_repuesto(
 ) -> dict[str, Any]:
     """Actualiza el umbral mínimo de un repuesto (Administrador)."""
     resultado = api_client.patch(
-        f"/api/repuestos/{id_repuesto}/stock-minimo/",
+        f"/api2/repuestos/{id_repuesto}/stock-minimo/",
         json={"stock_minimo": stock_minimo},
     )
     return _objeto(resultado)
@@ -793,7 +793,7 @@ def ajustar_stock_repuesto(
 ) -> dict[str, Any]:
     """Corrige el stock de un repuesto y registra el motivo en SIGET."""
     resultado = api_client.patch(
-        f"/api/repuestos/{id_repuesto}/ajustar-stock/",
+        f"/api2/repuestos/{id_repuesto}/ajustar-stock/",
         json={
             "nuevo_stock": nuevo_stock,
             "motivo": motivo,
@@ -820,7 +820,7 @@ def cambiar_estado_repuesto(
         raise ValueError("El motivo no puede superar 180 caracteres.")
 
     resultado = api_client.patch(
-        f"/api/repuestos/{id_repuesto}/estado/",
+        f"/api2/repuestos/{id_repuesto}/estado/",
         json={
             "activo": activo,
             "motivo": motivo,

@@ -415,9 +415,9 @@ class SolicitudAsignacionIntegracionPortalTests(SimpleTestCase):
         )
 
         for url, vista in (
-            ("/api/solicitudes-asignacion/", SolicitudAsignacionListCreateView),
-            ("/api/solicitudes-asignacion/100/aprobar/", SolicitudAsignacionAprobarView),
-            ("/api/solicitudes-asignacion/100/entregar/", SolicitudAsignacionEntregarView),
+            ("/api1/solicitudes-asignacion/", SolicitudAsignacionListCreateView),
+            ("/api1/solicitudes-asignacion/100/aprobar/", SolicitudAsignacionAprobarView),
+            ("/api1/solicitudes-asignacion/100/entregar/", SolicitudAsignacionEntregarView),
         ):
             with self.subTest(url=url):
                 self.assertIs(resolve(url).func.view_class, vista)

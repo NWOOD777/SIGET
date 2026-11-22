@@ -17,7 +17,7 @@ class UserSession:
     expires_at: float = 0.0
     generation: int = 0
 
-    # Ficha del usuario obtenida desde el backend Django (/api/usuarios/me/)
+    # Ficha del usuario obtenida desde el backend Django (/api3/usuarios/me/)
     id_usuario: int | None = None
     nombres: str = ""
     apellidos: str = ""
@@ -47,7 +47,7 @@ class UserSession:
         self.expires_at = time.time() + max(0, float(expires_in))
 
     def update_user_info(self, data: dict[str, Any]):
-        """Actualiza la identidad y permisos efectivos recibidos desde /api/usuarios/me/."""
+        """Actualiza la identidad y permisos efectivos recibidos desde /api3/usuarios/me/."""
         self.id_usuario = data.get("id_usuario")
         self.nombres = data.get("nombres", "")
         self.apellidos = data.get("apellidos", "")

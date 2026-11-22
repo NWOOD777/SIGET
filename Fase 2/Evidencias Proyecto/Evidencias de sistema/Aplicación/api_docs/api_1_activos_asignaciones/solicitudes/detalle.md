@@ -1,6 +1,6 @@
 # Consultar una solicitud
 
-Ruta: `/api/solicitudes-asignacion/{id}/`
+Ruta: `/api1/solicitudes-asignacion/{id}/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

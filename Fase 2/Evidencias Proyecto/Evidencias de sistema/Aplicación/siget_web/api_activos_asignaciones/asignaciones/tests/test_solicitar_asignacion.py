@@ -25,7 +25,7 @@ class SolicitarAsignacionTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/",
+            "/api1/solicitudes-asignacion/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={"id_categoria": 1, "motivo": "Requiero notebook para labores de desarrollo"},
@@ -63,7 +63,7 @@ class SolicitarAsignacionTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/",
+            "/api1/solicitudes-asignacion/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={"id_categoria": 1, "motivo": "Solicitud sin stock"},
@@ -93,7 +93,7 @@ class SolicitarAsignacionTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/",
+            "/api1/solicitudes-asignacion/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={"id_categoria": 1, "motivo": "   "},
@@ -115,7 +115,7 @@ class SolicitarAsignacionTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/",
+            "/api1/solicitudes-asignacion/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={"id_categoria": 1, "motivo": "Otra solicitud duplicada"},
@@ -147,7 +147,7 @@ class SolicitarAsignacionTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/",
+            "/api1/solicitudes-asignacion/",
             usuario_id=None,
             data={"id_categoria": 1, "motivo": "Sin autenticar"},
         )
@@ -166,7 +166,7 @@ class SolicitarAsignacionTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/",
+            "/api1/solicitudes-asignacion/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],  # manipulada en sesión
             data={"id_categoria": 1, "motivo": "Intento manipulado"},

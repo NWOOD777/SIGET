@@ -1,12 +1,12 @@
 # Registrar devolución y evaluación inicial
 
-Ruta: `/api/asignaciones/{id}/devolucion/`
+Ruta: `/api1/asignaciones/{id}/devolucion/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
 | `POST` | Técnico de soporte. | `201`, devolución registrada. |
 
-`POST /api/asignaciones/{id}/devolucion/`
+`POST /api1/asignaciones/{id}/devolucion/`
 
 ```json
 {

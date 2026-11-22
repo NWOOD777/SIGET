@@ -200,13 +200,13 @@ class GestionTicketsUiTests(unittest.TestCase):
         with patch("siget_desktop.api.services.api_client") as cliente:
             cliente.post.return_value = cliente.patch.return_value = {"id_ticket": 1}
             services.tomar_ticket(1)
-            cliente.post.assert_called_with("/api/tickets/1/tomar/", json={})
+            cliente.post.assert_called_with("/api2/tickets/1/tomar/", json={})
             cliente.get.return_value = []
             self.assertEqual(services.listar_atenciones_propias(1), [])
-            cliente.get.assert_called_with("/api/tickets/1/atenciones/")
+            cliente.get.assert_called_with("/api2/tickets/1/atenciones/")
             services.registrar_atencion_ticket(1, "Detalle")
-            cliente.post.assert_called_with("/api/tickets/1/atenciones/", json={"mensaje": "Detalle"})
+            cliente.post.assert_called_with("/api2/tickets/1/atenciones/", json={"mensaje": "Detalle"})
             services.cambiar_estado_ticket(1, 2, "Motivo")
-            cliente.patch.assert_called_with("/api/tickets/1/estado/", json={"id_estado_ticket": 2, "mensaje": "Motivo"})
+            cliente.patch.assert_called_with("/api2/tickets/1/estado/", json={"id_estado_ticket": 2, "mensaje": "Motivo"})
             services.asignar_ticket(1, 3, "Especialidad")
-            cliente.post.assert_called_with("/api/tickets/1/asignar/", json={"id_tecnico_asignado": 3, "motivo": "Especialidad"})
+            cliente.post.assert_called_with("/api2/tickets/1/asignar/", json={"id_tecnico_asignado": 3, "motivo": "Especialidad"})

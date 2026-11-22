@@ -521,21 +521,21 @@ class TicketIntegracionPortalTests(SimpleTestCase):
         )
 
         for url, vista in (
-            ("/api/tickets/", TicketListCreateView),
-            ("/api/tickets/50/", TicketDetailView),
-            ("/api/tickets/estados/", EstadoTicketListView),
-            ("/api/tickets/prioridades/", PrioridadListView),
-            ("/api/tickets/sla/", SLAListView),
+            ("/api2/tickets/", TicketListCreateView),
+            ("/api2/tickets/50/", TicketDetailView),
+            ("/api2/tickets/estados/", EstadoTicketListView),
+            ("/api2/tickets/prioridades/", PrioridadListView),
+            ("/api2/tickets/sla/", SLAListView),
         ):
             with self.subTest(url=url):
                 coincidencia = resolve(url)
                 self.assertEqual(coincidencia.namespace, "")
                 self.assertIs(coincidencia.func.view_class, vista)
 
-        self.assertEqual(reverse("ticket-list-create"), "/api/tickets/")
+        self.assertEqual(reverse("ticket-list-create"), "/api2/tickets/")
         with (
             patch("api_identidad_usuarios.authentication.obtener_usuario_actual", return_value=None),
             patch("api_service_desk_taller.tickets.permissions.obtener_usuario_actual", return_value=None),
         ):
             # El endpoint sigue activo y exige autenticación, no responde 404.
-            self.assertEqual(self.client.get("/api/tickets/").status_code, 403)
+            self.assertEqual(self.client.get("/api2/tickets/").status_code, 403)

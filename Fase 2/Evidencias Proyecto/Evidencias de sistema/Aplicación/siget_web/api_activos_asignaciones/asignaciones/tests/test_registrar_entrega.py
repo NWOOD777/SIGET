@@ -27,7 +27,7 @@ class RegistrarEntregaTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/101/entregar/",
+            "/api1/solicitudes-asignacion/101/entregar/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"id_activo": 10},
@@ -73,7 +73,7 @@ class RegistrarEntregaTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/101/entregar/",
+            "/api1/solicitudes-asignacion/101/entregar/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"id_activo": 20},
@@ -109,7 +109,7 @@ class RegistrarEntregaTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/100/entregar/",
+            "/api1/solicitudes-asignacion/100/entregar/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"id_activo": 10},
@@ -137,7 +137,7 @@ class RegistrarEntregaTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/101/entregar/",
+            "/api1/solicitudes-asignacion/101/entregar/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"id_activo": 10},
@@ -167,7 +167,7 @@ class RegistrarEntregaTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/101/entregar/",
+            "/api1/solicitudes-asignacion/101/entregar/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"id_activo": 10},
@@ -202,7 +202,7 @@ class RegistrarEntregaTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/101/entregar/",
+            "/api1/solicitudes-asignacion/101/entregar/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={"id_activo": 10},

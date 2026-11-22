@@ -1,6 +1,6 @@
 # Consultar tiempos de servicio
 
-Ruta: `/api/tickets/sla/`
+Ruta: `/api2/tickets/sla/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

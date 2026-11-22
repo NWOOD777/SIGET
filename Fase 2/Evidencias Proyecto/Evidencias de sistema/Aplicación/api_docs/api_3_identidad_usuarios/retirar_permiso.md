@@ -1,6 +1,6 @@
 # Retirar un permiso de un rol
 
-Ruta: `/api/usuarios/roles/{id_rol}/permisos/{id_permiso}/`
+Ruta: `/api3/usuarios/roles/{id_rol}/permisos/{id_permiso}/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

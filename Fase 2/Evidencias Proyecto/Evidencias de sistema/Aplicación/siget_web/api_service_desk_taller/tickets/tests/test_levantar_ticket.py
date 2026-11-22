@@ -166,7 +166,7 @@ class LevantarTicketTests(SimpleTestCase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/tickets/",
+            "/api2/tickets/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={
@@ -213,7 +213,7 @@ class LevantarTicketTests(SimpleTestCase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/tickets/",
+            "/api2/tickets/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={"asunto": "", "descripcion": "Solo descripcion"},
@@ -237,7 +237,7 @@ class LevantarTicketTests(SimpleTestCase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/tickets/",
+            "/api2/tickets/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={
@@ -270,7 +270,7 @@ class LevantarTicketTests(SimpleTestCase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/tickets/",
+            "/api2/tickets/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={
@@ -310,7 +310,7 @@ class LevantarTicketTests(SimpleTestCase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/tickets/",
+            "/api2/tickets/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
         )
@@ -334,12 +334,12 @@ class LevantarTicketTests(SimpleTestCase):
 
     def test_06_usuario_no_autenticado_recibe_403(self):
         """
-        Petición anónima a /api/tickets/ es rechazada con 403.
+        Petición anónima a /api2/tickets/ es rechazada con 403.
         """
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/tickets/",
+            "/api2/tickets/",
             usuario_id=None,
             data={"asunto": "Sin auth", "descripcion": "Sin auth"},
         )

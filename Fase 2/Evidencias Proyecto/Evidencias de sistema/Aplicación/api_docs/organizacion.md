@@ -4,9 +4,9 @@ El servidor Django publica tres APIs REST propias. Cada una contiene las vistas,
 
 | API | Paquete en `siget_web` | Rutas públicas |
 |---|---|---|
-| [1 · Gestión de Activos y Asignaciones](api_1_activos_asignaciones/README.md) | [`api_activos_asignaciones`](../siget_web/api_activos_asignaciones/) | `/api/activos/`, `/api/solicitudes-asignacion/`, `/api/asignaciones/` |
-| [2 · Service Desk y Taller](api_2_service_desk_taller/README.md) | [`api_service_desk_taller`](../siget_web/api_service_desk_taller/) | `/api/tickets/`, `/api/ordenes-trabajo/`, `/api/repuestos/`, `/api/reportes/`, `/api/auditoria/` |
-| [3 · Identidad y Usuarios](api_3_identidad_usuarios/README.md) | [`api_identidad_usuarios`](../siget_web/api_identidad_usuarios/) | `/api/usuarios/` |
+| [1 · Gestión de Activos y Asignaciones](api_1_activos_asignaciones/README.md) | [`api_activos_asignaciones`](../siget_web/api_activos_asignaciones/) | `/api1/activos/`, `/api1/solicitudes-asignacion/`, `/api1/asignaciones/` |
+| [2 · Service Desk y Taller](api_2_service_desk_taller/README.md) | [`api_service_desk_taller`](../siget_web/api_service_desk_taller/) | `/api2/tickets/`, `/api2/ordenes-trabajo/`, `/api2/repuestos/`, `/api2/reportes/`, `/api2/auditoria/` |
+| [3 · Identidad y Usuarios](api_3_identidad_usuarios/README.md) | [`api_identidad_usuarios`](../siget_web/api_identidad_usuarios/) | `/api3/usuarios/` |
 
 La API 1 administra el inventario, las solicitudes y la custodia de equipos. La API 2 gestiona el soporte, el taller, los repuestos, los reportes y la consulta de la bitácora. Una devolución que requiere revisión puede crear un ticket. El cierre de una orden puede actualizar el estado del activo. Ambos flujos coordinan los servicios de las dos APIs dentro de la misma transacción.
 

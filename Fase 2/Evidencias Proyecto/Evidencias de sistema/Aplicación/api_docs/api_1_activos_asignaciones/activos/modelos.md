@@ -2,16 +2,16 @@
 
 Rutas:
 
-- `/api/activos/modelos/`
-- `/api/activos/modelos/{id}/`
+- `/api1/activos/modelos/`
+- `/api1/activos/modelos/{id}/`
 
 | Método | Ruta | Acceso | Respuesta correcta |
 |---|---|---|---|
-| `GET` | `/api/activos/modelos/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, lista del catálogo (admite filtro opcional `?search=`). |
-| `POST` | `/api/activos/modelos/` | Exclusivo `Administrador del sistema` activo. | `201`, modelo creado y auditado. |
-| `GET` | `/api/activos/modelos/{id}/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, detalle del registro. |
-| `PUT` / `PATCH` | `/api/activos/modelos/{id}/` | Exclusivo `Administrador del sistema` activo. | `200`, modelo actualizado y auditado. |
-| `DELETE` | `/api/activos/modelos/{id}/` | Exclusivo `Administrador del sistema` activo. | `204` si no tiene referencias; `409` si existen activos asociados al modelo. |
+| `GET` | `/api1/activos/modelos/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, lista del catálogo (admite filtro opcional `?search=`). |
+| `POST` | `/api1/activos/modelos/` | Exclusivo `Administrador del sistema` activo. | `201`, modelo creado y auditado. |
+| `GET` | `/api1/activos/modelos/{id}/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, detalle del registro. |
+| `PUT` / `PATCH` | `/api1/activos/modelos/{id}/` | Exclusivo `Administrador del sistema` activo. | `200`, modelo actualizado y auditado. |
+| `DELETE` | `/api1/activos/modelos/{id}/` | Exclusivo `Administrador del sistema` activo. | `204` si no tiene referencias; `409` si existen activos asociados al modelo. |
 
 ## Campos y reglas de integridad
 

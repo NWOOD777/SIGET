@@ -239,7 +239,7 @@ class AtencionesPostgreSQLTests(PostgreSQLTestBase):
         self.assertEqual(response.status_code, 201, response.data)
 
     def test_ruta_no_permite_modificar_ni_eliminar_atenciones(self):
-        self.assertEqual(self.url, f"/api/tickets/{self.ticket.pk}/atenciones/")
+        self.assertEqual(self.url, f"/api2/tickets/{self.ticket.pk}/atenciones/")
         cliente = self.cliente(self.tecnico)
         self.assertEqual(cliente.patch(self.url, {"mensaje": "Intento"}, format="json").status_code, 405)
         self.assertEqual(cliente.delete(self.url).status_code, 405)

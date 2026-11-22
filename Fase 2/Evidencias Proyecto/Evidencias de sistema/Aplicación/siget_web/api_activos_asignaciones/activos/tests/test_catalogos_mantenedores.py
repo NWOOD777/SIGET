@@ -40,33 +40,33 @@ class CatalogosMantenedoresUnitTests(ActivosTestBase):
     """Pruebas unitarias de vistas y serializadores para los 4 catálogos maestros."""
 
     def test_rutas_registradas_para_listado_y_detalle(self):
-        self.assertEqual(reverse("activos:categorias"), "/api/activos/categorias/")
+        self.assertEqual(reverse("activos:categorias"), "/api1/activos/categorias/")
         self.assertEqual(
             reverse("activos:categoria_detail", args=[1]),
-            "/api/activos/categorias/1/",
+            "/api1/activos/categorias/1/",
         )
-        self.assertEqual(reverse("activos:marcas"), "/api/activos/marcas/")
+        self.assertEqual(reverse("activos:marcas"), "/api1/activos/marcas/")
         self.assertEqual(
             reverse("activos:marca_detail", args=[1]),
-            "/api/activos/marcas/1/",
+            "/api1/activos/marcas/1/",
         )
-        self.assertEqual(reverse("activos:modelos"), "/api/activos/modelos/")
+        self.assertEqual(reverse("activos:modelos"), "/api1/activos/modelos/")
         self.assertEqual(
             reverse("activos:modelo_detail", args=[1]),
-            "/api/activos/modelos/1/",
+            "/api1/activos/modelos/1/",
         )
-        self.assertEqual(reverse("activos:ubicaciones"), "/api/activos/ubicaciones/")
+        self.assertEqual(reverse("activos:ubicaciones"), "/api1/activos/ubicaciones/")
         self.assertEqual(
             reverse("activos:ubicacion_detail", args=[1]),
-            "/api/activos/ubicaciones/1/",
+            "/api1/activos/ubicaciones/1/",
         )
 
     def test_rbac_rechaza_escritura_a_tecnico_solicitante_y_anonimo(self):
         vistas = [
-            (CategoriaActivoListView.as_view(), "/api/activos/categorias/"),
-            (MarcaListView.as_view(), "/api/activos/marcas/"),
-            (ModeloActivoListView.as_view(), "/api/activos/modelos/"),
-            (UbicacionListView.as_view(), "/api/activos/ubicaciones/"),
+            (CategoriaActivoListView.as_view(), "/api1/activos/categorias/"),
+            (MarcaListView.as_view(), "/api1/activos/marcas/"),
+            (ModeloActivoListView.as_view(), "/api1/activos/modelos/"),
+            (UbicacionListView.as_view(), "/api1/activos/ubicaciones/"),
         ]
         for vista, ruta in vistas:
             req_anon = crear_request_con_sesion(self.factory, "POST", ruta, usuario_id=None, data={"nombre": "X"})
@@ -120,10 +120,10 @@ class CatalogosMantenedoresUnitTests(ActivosTestBase):
                 patch("api_activos_asignaciones.activos.permissions.usuario_tiene_permiso", return_value=True),
             ):
                 for vista, ruta in (
-                    (CategoriaActivoListView.as_view(), "/api/activos/categorias/"),
-                    (MarcaListView.as_view(), "/api/activos/marcas/"),
-                    (ModeloActivoListView.as_view(), "/api/activos/modelos/"),
-                    (UbicacionListView.as_view(), "/api/activos/ubicaciones/"),
+                    (CategoriaActivoListView.as_view(), "/api1/activos/categorias/"),
+                    (MarcaListView.as_view(), "/api1/activos/marcas/"),
+                    (ModeloActivoListView.as_view(), "/api1/activos/modelos/"),
+                    (UbicacionListView.as_view(), "/api1/activos/ubicaciones/"),
                 ):
                     req = crear_request_con_sesion(self.factory, "GET", ruta, usuario_id=usuario.id_usuario)
                     resp = vista(req)
@@ -246,7 +246,7 @@ class CatalogosMantenedoresUnitTests(ActivosTestBase):
             ),
             patch("api_activos_asignaciones.activos.permissions.es_administrador", return_value=True),
         ):
-            req = crear_request_con_sesion(self.factory, "DELETE", "/api/activos/modelos/1/", usuario_id=1)
+            req = crear_request_con_sesion(self.factory, "DELETE", "/api1/activos/modelos/1/", usuario_id=1)
             resp = ModeloActivoDetailView.as_view()(req, pk=1)
             self.assertEqual(resp.status_code, status.HTTP_409_CONFLICT)
             self.assertIn("asociado a 2 activo(s)", obtener_data_dict(resp)["detail"])

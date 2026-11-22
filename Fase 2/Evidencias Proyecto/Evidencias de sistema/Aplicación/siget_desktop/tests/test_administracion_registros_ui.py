@@ -121,10 +121,10 @@ class AdministracionRegistrosUiTests(unittest.TestCase):
     def test_contratos_de_las_tres_operaciones_administrativas(self):
         with patch.object(services.api_client, "delete", return_value=None) as borrar:
             self.assertEqual(services.eliminar_activo(8), {})
-            borrar.assert_called_once_with("/api/activos/8/")
+            borrar.assert_called_once_with("/api1/activos/8/")
         with patch.object(services.api_client, "delete", return_value=None) as borrar:
             self.assertEqual(services.eliminar_usuario(2), {})
-            borrar.assert_called_once_with("/api/usuarios/2/")
+            borrar.assert_called_once_with("/api3/usuarios/2/")
         with patch.object(services.api_client, "patch", return_value={"id_usuario": 2, "activo": False}) as actualizar:
             self.assertFalse(services.cambiar_estado_usuario(2, False)["activo"])
-            actualizar.assert_called_once_with("/api/usuarios/2/", json={"activo": False})
+            actualizar.assert_called_once_with("/api3/usuarios/2/", json={"activo": False})

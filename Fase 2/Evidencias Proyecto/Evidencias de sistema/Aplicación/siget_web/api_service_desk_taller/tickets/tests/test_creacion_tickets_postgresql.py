@@ -185,7 +185,7 @@ class TicketActivoPortalPostgreSQLTests(PostgreSQLTestBase):
         cliente = self.cliente(self.solicitante)
         for numero, extras in enumerate(({"id_activo": self.propia.id_activo_id}, {}, {"id_activo": None})):
             with self.subTest(extras=extras):
-                response = cliente.post("/api/tickets/", {**self.datos, "asunto": f"Incidente API {numero}", **extras}, format="json")
+                response = cliente.post("/api2/tickets/", {**self.datos, "asunto": f"Incidente API {numero}", **extras}, format="json")
                 self.assertEqual(response.status_code, 201, response.data)
                 ticket = Ticket.objects.get(pk=response.data["id_ticket"])
                 self.assertEqual(ticket.id_usuario_solicitante, self.solicitante)
@@ -195,7 +195,7 @@ class TicketActivoPortalPostgreSQLTests(PostgreSQLTestBase):
         cliente = self.cliente(self.solicitante)  # sesión con rol admin falsificado
         for identificador in (self.ajena.id_activo_id, self.finalizada.id_activo_id, self.sin_asignacion.pk, 999999):
             with self.subTest(identificador=identificador):
-                response = cliente.post("/api/tickets/", {**self.datos, "id_activo": identificador}, format="json")
+                response = cliente.post("/api2/tickets/", {**self.datos, "id_activo": identificador}, format="json")
                 self.assertEqual(response.status_code, 403, response.data)
                 self.assertEqual(str(response.data["detail"]), "No tiene autorización para reportar ese activo.")
         self.assertFalse(Ticket.objects.exists())
@@ -205,14 +205,14 @@ class TicketActivoPortalPostgreSQLTests(PostgreSQLTestBase):
         for usuario in (self.admin, self.tecnico):
             for activo in (self.sin_asignacion, self.finalizada.id_activo, self.ajena.id_activo):
                 with self.subTest(usuario=usuario.pk, activo=activo.pk):
-                    response = self.cliente(usuario).post("/api/tickets/", {**self.datos, "id_activo": activo.pk}, format="json")
+                    response = self.cliente(usuario).post("/api2/tickets/", {**self.datos, "id_activo": activo.pk}, format="json")
                     self.assertEqual(response.status_code, 403, response.data)
         self.assertFalse(Ticket.objects.exists())
 
     def test_api_roles_multiples_no_amplian_activos_del_solicitante(self):
         UsuarioRol.objects.create(usuario=self.solicitante, rol=Rol.objects.get(nombre="Técnico de soporte"))
         response = self.cliente(self.solicitante).post(
-            "/api/tickets/", {**self.datos, "id_activo": self.ajena.id_activo_id}, format="json",
+            "/api2/tickets/", {**self.datos, "id_activo": self.ajena.id_activo_id}, format="json",
         )
         self.assertEqual(response.status_code, 403, response.data)
 
@@ -222,20 +222,20 @@ class TicketActivoPortalPostgreSQLTests(PostgreSQLTestBase):
         UsuarioRol.objects.filter(usuario=self.solicitante).delete()
         UsuarioRol.objects.create(usuario=self.solicitante, rol=rol)
         cliente = self.cliente(self.solicitante)
-        response = cliente.post("/api/tickets/", {**self.datos, "id_activo": self.ajena.id_activo_id}, format="json")
+        response = cliente.post("/api2/tickets/", {**self.datos, "id_activo": self.ajena.id_activo_id}, format="json")
         self.assertEqual(response.status_code, 403)
         self.assertFalse(Ticket.objects.exists())
-        response = cliente.post("/api/tickets/", {**self.datos, "id_activo": self.propia.id_activo_id}, format="json")
+        response = cliente.post("/api2/tickets/", {**self.datos, "id_activo": self.propia.id_activo_id}, format="json")
         self.assertEqual(response.status_code, 403, response.data)
-        response = cliente.post("/api/tickets/", {**self.datos, "asunto": "Incidente general"}, format="json")
+        response = cliente.post("/api2/tickets/", {**self.datos, "asunto": "Incidente general"}, format="json")
         self.assertEqual(response.status_code, 403, response.data)
 
     def test_api_duplicados_siguen_bloqueados_con_activo_y_null(self):
         cliente = self.cliente(self.solicitante)
         for activo in (self.propia.id_activo_id, None):
             datos = {**self.datos, "id_activo": activo}
-            self.assertEqual(cliente.post("/api/tickets/", datos, format="json").status_code, 201)
-            response = cliente.post("/api/tickets/", datos, format="json")
+            self.assertEqual(cliente.post("/api2/tickets/", datos, format="json").status_code, 201)
+            response = cliente.post("/api2/tickets/", datos, format="json")
             self.assertEqual(response.status_code, 400, response.data)
         self.assertEqual(Ticket.objects.count(), 2)
         self.assertEqual(BitacoraAuditoria.objects.filter(accion="TICKET_CREADO").count(), 2)
@@ -244,7 +244,7 @@ class TicketActivoPortalPostgreSQLTests(PostgreSQLTestBase):
         self.propia.fecha_finalizacion = timezone.now()
         self.propia.save(update_fields=["fecha_finalizacion"])
         response = self.cliente(self.solicitante).post(
-            "/api/tickets/", {**self.datos, "id_activo": self.propia.id_activo_id}, format="json",
+            "/api2/tickets/", {**self.datos, "id_activo": self.propia.id_activo_id}, format="json",
         )
         self.assertEqual(response.status_code, 403)
         self.assertFalse(Ticket.objects.exists())
@@ -289,7 +289,7 @@ class TicketActivoPortalPostgreSQLTests(PostgreSQLTestBase):
             try:
                 datos = {**self.datos, "asunto": asunto, "id_activo": asignacion.id_activo_id}
                 if canal == "api":
-                    return cliente.post("/api/tickets/", datos, format="json").status_code
+                    return cliente.post("/api2/tickets/", datos, format="json").status_code
                 return cliente.post(self.url, datos).status_code
             finally:
                 connections.close_all()

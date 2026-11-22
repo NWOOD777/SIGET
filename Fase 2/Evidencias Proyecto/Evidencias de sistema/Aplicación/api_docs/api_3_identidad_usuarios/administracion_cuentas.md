@@ -1,6 +1,6 @@
 # Administrar estado y eliminación de cuentas
 
-Ruta: `/api/usuarios/{id}/`
+Ruta: `/api3/usuarios/{id}/`
 
 Exclusiva para el Administrador del sistema activo, validado contra PostgreSQL.
 Las operaciones requieren confirmación en el escritorio y se registran en auditoría.

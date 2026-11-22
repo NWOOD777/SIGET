@@ -56,7 +56,7 @@ class ConsultarAsignacionesPostgreSQLTests(PostgreSQLTestBase):
         )
 
     def listado(self, parametros=None, usuario=None):
-        response = self.cliente(usuario or self.admin).get("/api/asignaciones/", parametros or {})
+        response = self.cliente(usuario or self.admin).get("/api1/asignaciones/", parametros or {})
         self.assertEqual(response.status_code, 200, response.data)
         self.assertIsInstance(response.data, list)
         return response
@@ -132,17 +132,17 @@ class ConsultarAsignacionesPostgreSQLTests(PostgreSQLTestBase):
                 self.assertEqual(self.ids(filtros, self.solicitante), [])
 
     def test_detalle_propio_administrativo_tecnico_y_rechazo_ajeno(self):
-        url = f"/api/asignaciones/{self.primera.pk}/"
+        url = f"/api1/asignaciones/{self.primera.pk}/"
         for usuario in (self.admin, self.tecnico, self.solicitante):
             with self.subTest(usuario=usuario.pk):
                 response = self.cliente(usuario).get(url)
                 self.assertEqual(response.status_code, 200, response.data)
                 self.assertEqual(response.data["id_asignacion"], self.primera.pk)
         self.assertEqual(self.cliente(self.otro).get(url).status_code, 403)
-        self.assertEqual(self.cliente(self.admin).get("/api/asignaciones/999999/").status_code, 404)
+        self.assertEqual(self.cliente(self.admin).get("/api1/asignaciones/999999/").status_code, 404)
 
     def test_anonimo_inactivo_y_sin_privilegios_rechazados_en_los_tres_get(self):
-        urls = ("/api/asignaciones/", f"/api/asignaciones/{self.primera.pk}/", "/api/asignaciones/estados/")
+        urls = ("/api1/asignaciones/", f"/api1/asignaciones/{self.primera.pk}/", "/api1/asignaciones/estados/")
         self.admin.activo = False
         self.admin.save(update_fields=["activo"])
         # Cuenta sin roles ni permisos; la sesión del helper finge rol admin.
@@ -162,10 +162,10 @@ class ConsultarAsignacionesPostgreSQLTests(PostgreSQLTestBase):
         # Sin ninguno de los tres roles oficiales, el permiso habilita solo
         # la consulta propia, no el alcance administrativo.
         self.assertEqual(self.ids(usuario=self.solicitante), [self.finalizada.pk, self.primera.pk])
-        self.assertEqual(self.cliente(self.solicitante).get(f"/api/asignaciones/{self.ajena.pk}/").status_code, 403)
+        self.assertEqual(self.cliente(self.solicitante).get(f"/api1/asignaciones/{self.ajena.pk}/").status_code, 403)
 
     def test_catalogo_de_estados_y_contrato_json(self):
-        response = self.cliente(self.admin).get("/api/asignaciones/estados/")
+        response = self.cliente(self.admin).get("/api1/asignaciones/estados/")
         self.assertEqual(response.status_code, 200)
         estados = json.loads(response.content)
         self.assertIsInstance(estados, list)
@@ -184,7 +184,7 @@ class ConsultarAsignacionesPostgreSQLTests(PostgreSQLTestBase):
             "fecha_entrega", "fecha_devolucion_prevista", "fecha_finalizacion",
         }
         for asignacion in (self.primera, self.finalizada):
-            detalle = self.cliente(self.admin).get(f"/api/asignaciones/{asignacion.pk}/")
+            detalle = self.cliente(self.admin).get(f"/api1/asignaciones/{asignacion.pk}/")
             self.assertEqual(detalle.status_code, 200)
             dato = json.loads(detalle.content)
             self.assertEqual(set(dato), esperados)
@@ -212,6 +212,6 @@ class ConsultarAsignacionesPostgreSQLTests(PostgreSQLTestBase):
         antes = instantanea()
         self.listado()
         self.listado({"usuario": self.solicitante.pk, "estado": "Activa"})
-        self.cliente(self.admin).get(f"/api/asignaciones/{self.primera.pk}/")
-        self.cliente(self.admin).get("/api/asignaciones/estados/")
+        self.cliente(self.admin).get(f"/api1/asignaciones/{self.primera.pk}/")
+        self.cliente(self.admin).get("/api1/asignaciones/estados/")
         self.assertEqual(instantanea(), antes)

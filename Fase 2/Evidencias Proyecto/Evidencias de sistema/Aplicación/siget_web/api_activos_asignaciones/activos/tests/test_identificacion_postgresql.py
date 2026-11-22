@@ -7,7 +7,7 @@ from api_identidad_usuarios.tests.test_integracion_postgresql import PostgreSQLT
 
 
 class IdentificacionPostgreSQLTests(PostgreSQLTestBase):
-    url = "/api/activos/identificar/"
+    url = "/api1/activos/identificar/"
 
     def consultar(self, identificador, **contexto):
         return self.cliente(self.tecnico).get(self.url, {"identificador": identificador, **contexto})
@@ -75,7 +75,7 @@ class IdentificacionPostgreSQLTests(PostgreSQLTestBase):
         activo.id_estado_activo = EstadoActivo.objects.get(nombre="En revisión")
         activo.save()
         self.assertEqual(self.consultar(activo.codigo_inventario, id_solicitud=solicitud).status_code, 409)
-        respuesta = self.cliente(self.tecnico).post(f"/api/solicitudes-asignacion/{solicitud}/entregar/", {"id_activo": activo.pk}, format="json")
+        respuesta = self.cliente(self.tecnico).post(f"/api1/solicitudes-asignacion/{solicitud}/entregar/", {"id_activo": activo.pk}, format="json")
         self.assertIn(respuesta.status_code, (400, 409))
         self.assertFalse(Asignacion.objects.exists())
 
@@ -83,12 +83,12 @@ class IdentificacionPostgreSQLTests(PostgreSQLTestBase):
         activo, solicitud = self.preparar_entrega()
         pendiente = (
             self.cliente(self.otro)
-            .post("/api/solicitudes-asignacion/", {"id_categoria": self.categoria.pk, "motivo": "Solicitud adicional"}, format="json")
+            .post("/api1/solicitudes-asignacion/", {"id_categoria": self.categoria.pk, "motivo": "Solicitud adicional"}, format="json")
             .data["id_solicitud"]
         )
         self.assertEqual(self.consultar(activo.codigo_inventario, id_solicitud=pendiente).status_code, 409)
         self.assertEqual(self.consultar(activo.codigo_inventario, id_solicitud=99999).status_code, 404)
-        self.cliente(self.tecnico).post(f"/api/solicitudes-asignacion/{solicitud}/entregar/", {"id_activo": activo.pk}, format="json")
+        self.cliente(self.tecnico).post(f"/api1/solicitudes-asignacion/{solicitud}/entregar/", {"id_activo": activo.pk}, format="json")
         self.assertEqual(self.consultar(activo.codigo_inventario, id_solicitud=solicitud).status_code, 409)
 
     def test_devolucion_comprueba_equipo_y_asignacion_activa(self):
@@ -97,5 +97,5 @@ class IdentificacionPostgreSQLTests(PostgreSQLTestBase):
         self.assertEqual(self.consultar(activo.codigo_inventario, id_asignacion=asignacion).status_code, 200)
         self.assertEqual(self.consultar(otro.codigo_inventario, id_asignacion=asignacion).status_code, 409)
         self.assertEqual(self.consultar(activo.codigo_inventario, id_asignacion=99999).status_code, 404)
-        self.cliente(self.tecnico).post(f"/api/asignaciones/{asignacion}/devolucion/", {"condicion_fisica": "Buen estado"}, format="json")
+        self.cliente(self.tecnico).post(f"/api1/asignaciones/{asignacion}/devolucion/", {"condicion_fisica": "Buen estado"}, format="json")
         self.assertEqual(self.consultar(activo.codigo_inventario, id_asignacion=asignacion).status_code, 409)

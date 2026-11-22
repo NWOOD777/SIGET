@@ -29,7 +29,7 @@ class AprobarRechazarSolicitudTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/100/aprobar/",
+            "/api1/solicitudes-asignacion/100/aprobar/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -63,7 +63,7 @@ class AprobarRechazarSolicitudTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/100/rechazar/",
+            "/api1/solicitudes-asignacion/100/rechazar/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data={"motivo_rechazo": "Presupuesto no disponible para esta categoría"},
@@ -95,7 +95,7 @@ class AprobarRechazarSolicitudTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/9999/aprobar/",
+            "/api1/solicitudes-asignacion/9999/aprobar/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -119,7 +119,7 @@ class AprobarRechazarSolicitudTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/101/aprobar/",
+            "/api1/solicitudes-asignacion/101/aprobar/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -146,7 +146,7 @@ class AprobarRechazarSolicitudTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/100/rechazar/",
+            "/api1/solicitudes-asignacion/100/rechazar/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data={"motivo_rechazo": "   "},
@@ -172,7 +172,7 @@ class AprobarRechazarSolicitudTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/solicitudes-asignacion/100/aprobar/",
+            "/api1/solicitudes-asignacion/100/aprobar/",
             usuario_id=2,
             roles=[ROL_TECNICO],
         )

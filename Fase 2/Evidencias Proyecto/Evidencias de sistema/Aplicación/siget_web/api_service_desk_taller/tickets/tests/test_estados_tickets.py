@@ -69,9 +69,9 @@ class EstadoTicketTests(EstadoFixture):
         antes = type(self.ticket).objects.values().get(pk=self.ticket.pk)
         operaciones = (
             lambda: self.cambiar("En Proceso"),
-            lambda: self.cliente(self.tecnico).post(f"/api/tickets/{self.ticket.pk}/atenciones/",
+            lambda: self.cliente(self.tecnico).post(f"/api2/tickets/{self.ticket.pk}/atenciones/",
                                                    {"mensaje": "Intento"}, format="json"),
-            lambda: self.cliente(self.admin).post(f"/api/tickets/{self.ticket.pk}/asignar/",
+            lambda: self.cliente(self.admin).post(f"/api2/tickets/{self.ticket.pk}/asignar/",
                 {"id_tecnico_asignado": self.segundo.pk, "motivo": "Intento"}, format="json"),
         )
         for numero, operacion in enumerate(operaciones):
@@ -89,7 +89,7 @@ class EstadoTicketTests(EstadoFixture):
         self.assertIsNone(ticket.id_tecnico_asignado)
         auditorias_antes = BitacoraAuditoria.objects.count()
         avisos_antes = Notificacion.objects.count()
-        url = f"/api/tickets/{ticket.pk}/"
+        url = f"/api2/tickets/{ticket.pk}/"
         r = self.cliente(self.admin).post(url + "asignar/", {
             "id_tecnico_asignado": self.tecnico.pk, "motivo": "Asignación inicial del ciclo"}, format="json")
         self.assertEqual(r.status_code, 200, r.data)
@@ -281,9 +281,9 @@ class EstadoTicketTests(EstadoFixture):
     def test_resuelto_y_cerrado_no_admiten_atenciones_ni_reasignaciones(self):
         for estado in ("Resuelto", "Cerrado"):
             self.origen(estado)
-            r = self.cliente(self.tecnico).post(f"/api/tickets/{self.ticket.pk}/atenciones/", {"mensaje": "Intento"}, format="json")
+            r = self.cliente(self.tecnico).post(f"/api2/tickets/{self.ticket.pk}/atenciones/", {"mensaje": "Intento"}, format="json")
             self.assertEqual(r.status_code, 400)
-            r = self.cliente(self.admin).post(f"/api/tickets/{self.ticket.pk}/asignar/", {
+            r = self.cliente(self.admin).post(f"/api2/tickets/{self.ticket.pk}/asignar/", {
                 "id_tecnico_asignado": self.segundo.pk, "motivo": "Intento"}, format="json")
             self.assertEqual(r.status_code, 400)
         self.sin_efectos()

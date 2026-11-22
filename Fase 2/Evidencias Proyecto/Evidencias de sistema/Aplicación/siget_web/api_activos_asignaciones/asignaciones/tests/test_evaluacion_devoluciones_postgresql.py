@@ -15,19 +15,19 @@ from api_service_desk_taller.tickets.services import crear_ticket
 
 class EvaluacionInicialPostgreSQLTests(PostgreSQLTestBase):
     def evaluar(self, aid, datos=None, usuario=None):
-        return self.cliente(usuario or self.tecnico).post(f'/api/asignaciones/{aid}/devolucion/',
+        return self.cliente(usuario or self.tecnico).post(f'/api1/asignaciones/{aid}/devolucion/',
             datos if datos is not None else {'condicion_fisica': 'Buen estado'}, format='json')
 
     def test_equipo_operativo_permite_una_nueva_entrega(self):
         activo, aid = self.entregar()
         self.assertEqual(self.evaluar(aid).status_code, 201)
         self.assertFalse(Ticket.objects.exists())
-        r = self.cliente(self.otro).post('/api/solicitudes-asignacion/', {
+        r = self.cliente(self.otro).post('/api1/solicitudes-asignacion/', {
             'id_categoria': self.categoria.pk, 'motivo': 'Reutilizar equipo operativo'}, format='json')
         self.assertEqual(r.status_code, 201, r.data)
         sid = r.data['id_solicitud']
-        self.assertEqual(self.cliente(self.admin).post(f'/api/solicitudes-asignacion/{sid}/aprobar/', {}, format='json').status_code, 200)
-        r = self.cliente(self.tecnico).post(f'/api/solicitudes-asignacion/{sid}/entregar/', {'id_activo': activo.pk}, format='json')
+        self.assertEqual(self.cliente(self.admin).post(f'/api1/solicitudes-asignacion/{sid}/aprobar/', {}, format='json').status_code, 200)
+        r = self.cliente(self.tecnico).post(f'/api1/solicitudes-asignacion/{sid}/entregar/', {'id_activo': activo.pk}, format='json')
         self.assertEqual(r.status_code, 201, r.data)
         self.assertNotEqual(r.data['id_asignacion'], aid)
         self.assertEqual(Asignacion.objects.filter(id_activo=activo).count(), 2)
@@ -37,20 +37,20 @@ class EvaluacionInicialPostgreSQLTests(PostgreSQLTestBase):
         for condicion in ('Con falla técnica', 'Con daño físico'):
             with self.subTest(condicion=condicion):
                 activo, solicitud_inicial = self.preparar_entrega()
-                r = self.cliente(self.otro).post('/api/solicitudes-asignacion/', {
+                r = self.cliente(self.otro).post('/api1/solicitudes-asignacion/', {
                     'id_categoria': self.categoria.pk, 'motivo': 'Otra solicitud'}, format='json')
                 self.assertEqual(r.status_code, 201)
                 sid = r.data['id_solicitud']
-                self.assertEqual(self.cliente(self.admin).post(f'/api/solicitudes-asignacion/{sid}/aprobar/', {}, format='json').status_code, 200)
+                self.assertEqual(self.cliente(self.admin).post(f'/api1/solicitudes-asignacion/{sid}/aprobar/', {}, format='json').status_code, 200)
                 entrega = self.cliente(self.tecnico).post(
-                    f'/api/solicitudes-asignacion/{solicitud_inicial}/entregar/',
+                    f'/api1/solicitudes-asignacion/{solicitud_inicial}/entregar/',
                     {'id_activo': activo.pk}, format='json')
                 self.assertEqual(entrega.status_code, 201, entrega.data)
                 aid = entrega.data['id_asignacion']
                 self.assertEqual(self.evaluar(aid, {'condicion_fisica': condicion, 'observaciones': 'No operativo'}).status_code, 201)
                 activo.refresh_from_db()
                 self.assertEqual(activo.id_estado_activo.nombre, 'En revisión')
-                r = self.cliente(self.tecnico).post(f'/api/solicitudes-asignacion/{sid}/entregar/', {'id_activo': activo.pk}, format='json')
+                r = self.cliente(self.tecnico).post(f'/api1/solicitudes-asignacion/{sid}/entregar/', {'id_activo': activo.pk}, format='json')
                 self.assertEqual(r.status_code, 400)
                 self.assertFalse(Asignacion.objects.filter(id_solicitud_id=sid).exists())
                 SolicitudAsignacion.objects.filter(pk=sid).delete()
@@ -147,7 +147,7 @@ class EvaluacionInicialPostgreSQLTests(PostgreSQLTestBase):
             try:
                 c = self.cliente(self.tecnico)
                 barrera.wait()
-                return c.post(f'/api/asignaciones/{aid}/devolucion/',
+                return c.post(f'/api1/asignaciones/{aid}/devolucion/',
                     {'condicion_fisica': 'Con falla técnica'}, format='json').status_code
             finally:
                 connections.close_all()

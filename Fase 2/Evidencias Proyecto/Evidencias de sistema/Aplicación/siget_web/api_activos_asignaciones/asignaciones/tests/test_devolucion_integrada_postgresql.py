@@ -17,7 +17,7 @@ from api_service_desk_taller.tickets.models import Ticket
 class DevolucionIntegradaPostgreSQLTests(PostgreSQLTestBase):
     def devolver(self, aid, datos=None, usuario=None):
         return self.cliente(usuario or self.tecnico).post(
-            f"/api/asignaciones/{aid}/devolucion/",
+            f"/api1/asignaciones/{aid}/devolucion/",
             {"condicion_fisica": "Buen estado"} if datos is None else datos,
             format="json",
         )
@@ -96,7 +96,7 @@ class DevolucionIntegradaPostgreSQLTests(PostgreSQLTestBase):
 
     def test_rechaza_usuario_sin_sesion(self):
         _, aid = self.entregar()
-        r = self.cliente().post(f"/api/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Buen estado"}, format="json")
+        r = self.cliente().post(f"/api1/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Buen estado"}, format="json")
         self.assertEqual(r.status_code, 403)
         self.assertFalse(DevolucionActivo.objects.exists())
 

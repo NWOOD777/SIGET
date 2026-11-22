@@ -37,7 +37,7 @@ class LiveBackendIntegrationTests(unittest.TestCase):
 
         # Sin token debe rechazar con 401 o 403
         with self.assertRaises((TokenExpiredApiError, ForbiddenApiError)):
-            self.client.get("/api/usuarios/me/")
+            self.client.get("/api3/usuarios/me/")
 
     def test_backend_rechaza_token_invalido(self):
         if not self.backend_disponible:
@@ -45,7 +45,7 @@ class LiveBackendIntegrationTests(unittest.TestCase):
 
         current_session.set_tokens("token_ficticio_no_valido_en_auth0", expires_in=3600)
         with self.assertRaises(TokenExpiredApiError) as ctx:
-            self.client.get("/api/usuarios/me/")
+            self.client.get("/api3/usuarios/me/")
         self.assertEqual(ctx.exception.status_code, 401)
 
 
@@ -53,9 +53,9 @@ class LiveBackendIntegrationTests(unittest.TestCase):
     def test_consulta_autenticada_me_y_activos(self):
         self.assertTrue(self.backend_disponible, "El backend debe estar disponible para esta prueba explícita.")
         current_session.set_tokens(os.environ["SIGET_TEST_ACCESS_TOKEN"], 3600)
-        profile = self.client.get("/api/usuarios/me/")
+        profile = self.client.get("/api3/usuarios/me/")
         self.assertTrue(profile["acceso_escritorio"])
-        self.assertIsInstance(self.client.get("/api/activos/"), list)
+        self.assertIsInstance(self.client.get("/api1/activos/"), list)
 
 
 if __name__ == "__main__":

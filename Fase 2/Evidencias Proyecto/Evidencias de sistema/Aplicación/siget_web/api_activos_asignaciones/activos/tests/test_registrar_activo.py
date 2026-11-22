@@ -38,7 +38,7 @@ class RegistrarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=None,
             data={"numero_serie": "SN-TEST-001"},
         )
@@ -58,7 +58,7 @@ class RegistrarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={"numero_serie": "SN-TEST-001"},
@@ -85,7 +85,7 @@ class RegistrarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"numero_serie": "SN-TEST-001"},
@@ -117,7 +117,7 @@ class RegistrarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=2,
             roles=[ROL_ADMINISTRADOR],  # Manipulación deliberada de sesión
             data={
@@ -157,7 +157,7 @@ class RegistrarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -212,7 +212,7 @@ class RegistrarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data={},
@@ -249,7 +249,7 @@ class RegistrarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -294,7 +294,7 @@ class RegistrarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -327,12 +327,12 @@ class RegistrarActivoTests(ActivosTestBase):
 
     def test_09_consulta_get_activos_permitida_a_administrador_y_tecnico(self):
         """
-        9. GET /api/activos/ es permitido para Técnico de soporte y Administrador.
+        9. GET /api1/activos/ es permitido para Técnico de soporte y Administrador.
         """
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=2,
             roles=[ROL_TECNICO],
         )
@@ -356,12 +356,12 @@ class RegistrarActivoTests(ActivosTestBase):
 
     def test_10_consulta_get_activos_denegada_a_usuario_no_autenticado(self):
         """
-        10. GET /api/activos/ sin sesión responde 403 controlado.
+        10. GET /api1/activos/ sin sesión responde 403 controlado.
         """
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=None,
         )
         view = ActivoListCreateView.as_view()

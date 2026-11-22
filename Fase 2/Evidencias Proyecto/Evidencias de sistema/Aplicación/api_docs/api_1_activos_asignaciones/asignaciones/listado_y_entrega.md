@@ -1,6 +1,6 @@
 # Consultar asignaciones y registrar entrega
 
-Ruta: `/api/asignaciones/`
+Ruta: `/api1/asignaciones/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
@@ -9,7 +9,7 @@ Ruta: `/api/asignaciones/`
 
 ## Consultar
 
-`GET /api/asignaciones/` admite `usuario`, `equipo`, `estado` y `search`. `activo` se admite como alternativa a `equipo`.
+`GET /api1/asignaciones/` admite `usuario`, `equipo`, `estado` y `search`. `activo` se admite como alternativa a `equipo`.
 
 - `usuario`: identificador, correo, nombres o apellidos; disponible para Administrador y Técnico.
 - `equipo`: identificador, código de inventario, serie o modelo.

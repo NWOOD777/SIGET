@@ -1,6 +1,6 @@
 # Asociar un permiso a un rol
 
-Ruta: `/api/usuarios/roles/{id_rol}/permisos/`
+Ruta: `/api3/usuarios/roles/{id_rol}/permisos/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Consultar acceso de un usuario
 
-Ruta: `/api/usuarios/{id}/acceso/`
+Ruta: `/api3/usuarios/{id}/acceso/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
@@ -18,7 +18,7 @@ El RUT se presenta en esta ficha administrativa, durante el aprovisionamiento y 
 
 ## Corregir el RUT
 
-`PATCH /api/usuarios/{id}/identificacion/` recibe `{"rut": "12.345.678-5"}` y exige
+`PATCH /api3/usuarios/{id}/identificacion/` recibe `{"rut": "12.345.678-5"}` y exige
 un Administrador activo. Valida formato, dígito verificador y unicidad. Devuelve
 `id_usuario` y el RUT normalizado, con `Cache-Control: no-store, private`. Los datos
 inválidos responden `400`, un duplicado `409` y una cuenta inexistente `404`.

@@ -155,7 +155,7 @@ class DespachoInmediatoPostgreSQLTests(PostgreSQLTestBase):
             try:
                 self.assertTrue(esperando.wait(5), "El consumidor no comenzó a escuchar")
                 inicio = monotonic()
-                respuesta = self.cliente(self.admin).post(f"/api/solicitudes-asignacion/{solicitud.pk}/aprobar/", {}, format="json")
+                respuesta = self.cliente(self.admin).post(f"/api1/solicitudes-asignacion/{solicitud.pk}/aprobar/", {}, format="json")
                 self.assertEqual(respuesta.status_code, 200)
                 self.assertTrue(enviado.wait(5), "El aviso no despertó al consumidor después del commit")
                 self.assertLess(monotonic() - inicio, 5)

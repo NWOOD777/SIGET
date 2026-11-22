@@ -1,6 +1,6 @@
 # Retirar un rol de un usuario
 
-Ruta: `/api/usuarios/{id}/roles/{id_rol}/`
+Ruta: `/api3/usuarios/{id}/roles/{id_rol}/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

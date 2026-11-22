@@ -24,7 +24,7 @@ class ReportesServicesTests(unittest.TestCase):
         )
 
         mock_get.assert_called_once_with(
-            "/api/reportes/dashboard/",
+            "/api2/reportes/dashboard/",
             params={
                 "fecha_inicio": "2026-10-01",
                 "fecha_fin": "2026-10-29",
@@ -52,7 +52,7 @@ class ReportesServicesTests(unittest.TestCase):
         )
 
         mock_get.assert_called_once_with(
-            "/api/reportes/dashboard/",
+            "/api2/reportes/dashboard/",
             params={
                 "fecha_inicio": "2026-10-01",
                 "fecha_fin": "2026-10-29",

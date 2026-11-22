@@ -1,6 +1,6 @@
 # Estados de activos
 
-Ruta: `/api/activos/estados/`
+Ruta: `/api1/activos/estados/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

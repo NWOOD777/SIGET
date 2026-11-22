@@ -4,13 +4,13 @@ Estas operaciones requieren una cuenta activa con el rol **Técnico de soporte**
 
 ## Consultar imputaciones
 
-`GET /api/ordenes-trabajo/{id_orden}/repuestos/`
+`GET /api2/ordenes-trabajo/{id_orden}/repuestos/`
 
 Devuelve el código y estado de la OT, sus imputaciones vigentes y anuladas, y un resumen de unidades y costos vigentes. El detalle y el resumen corresponden a las mismas imputaciones. Las anuladas conservan su costo histórico y sus datos de anulación, pero se excluyen del total vigente.
 
 ## Asignar un repuesto
 
-`POST /api/ordenes-trabajo/{id_orden}/repuestos/`
+`POST /api2/ordenes-trabajo/{id_orden}/repuestos/`
 
 ```json
 {"id_repuesto": 4, "cantidad": 2}
@@ -22,7 +22,7 @@ El costo unitario queda fijado al valor del repuesto al momento de la imputació
 
 ## Anular una imputación
 
-`POST /api/ordenes-trabajo/{id_orden}/repuestos/{id_orden_repuesto}/anular/`
+`POST /api2/ordenes-trabajo/{id_orden}/repuestos/{id_orden_repuesto}/anular/`
 
 ```json
 {"motivo": "La pieza no fue utilizada en la reparación"}

@@ -34,7 +34,7 @@ class ApiClientTests(unittest.TestCase):
         mock_resp.json.return_value = [{"id": 1}]
         mock_request.return_value = mock_resp
 
-        self.client.get("/api/activos/")
+        self.client.get("/api1/activos/")
 
         mock_request.assert_called_once()
         args, kwargs = mock_request.call_args
@@ -49,7 +49,7 @@ class ApiClientTests(unittest.TestCase):
         mock_resp.json.return_value = {}
         mock_request.return_value = mock_resp
 
-        self.client.get("/api/tickets/sla/")
+        self.client.get("/api2/tickets/sla/")
 
         headers = mock_request.call_args[1].get("headers", {})
         self.assertNotIn("Authorization", headers)
@@ -62,7 +62,7 @@ class ApiClientTests(unittest.TestCase):
         mock_request.return_value = mock_resp
 
         with self.assertRaises(TokenExpiredApiError) as ctx:
-            self.client.get("/api/usuarios/me/")
+            self.client.get("/api3/usuarios/me/")
         self.assertEqual(ctx.exception.status_code, 401)
         self.assertEqual(ctx.exception.codigo, "token_expirado")
 
@@ -74,7 +74,7 @@ class ApiClientTests(unittest.TestCase):
         mock_request.return_value = mock_resp
 
         with self.assertRaises(ForbiddenApiError) as ctx:
-            self.client.get("/api/usuarios/")
+            self.client.get("/api3/usuarios/")
         self.assertEqual(ctx.exception.status_code, 403)
 
     @patch("requests.Session.request")
@@ -85,7 +85,7 @@ class ApiClientTests(unittest.TestCase):
         mock_request.return_value = mock_resp
 
         with self.assertRaises(NotFoundApiError):
-            self.client.get("/api/activos/9999/")
+            self.client.get("/api1/activos/9999/")
 
     @patch("requests.Session.request")
     def test_error_400_o_409_validacion(self, mock_request):
@@ -95,7 +95,7 @@ class ApiClientTests(unittest.TestCase):
         mock_request.return_value = mock_resp
 
         with self.assertRaises(ValidationApiError) as ctx:
-            self.client.post("/api/solicitudes-asignacion/", json={"id_categoria": 1})
+            self.client.post("/api1/solicitudes-asignacion/", json={"id_categoria": 1})
         self.assertEqual(ctx.exception.status_code, 409)
 
     @patch("requests.Session.request")
@@ -106,7 +106,7 @@ class ApiClientTests(unittest.TestCase):
         mock_request.return_value = mock_resp
 
         with self.assertRaises(ServerApiError) as ctx:
-            self.client.get("/api/activos/")
+            self.client.get("/api1/activos/")
         self.assertEqual(ctx.exception.status_code, 502)
 
     @patch("requests.Session.request")
@@ -114,14 +114,14 @@ class ApiClientTests(unittest.TestCase):
         mock_request.side_effect = requests.Timeout("Timeout agotado")
 
         with self.assertRaises(ConnectionApiError):
-            self.client.get("/api/activos/")
+            self.client.get("/api1/activos/")
 
     @patch("requests.Session.request")
     def test_fallo_red_desconexion(self, mock_request):
         mock_request.side_effect = requests.ConnectionError("Connection refused")
 
         with self.assertRaises(ConnectionApiError) as ctx:
-            self.client.get("/api/activos/")
+            self.client.get("/api1/activos/")
         self.assertIn("No fue posible establecer conexión", str(ctx.exception))
 
 

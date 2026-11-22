@@ -25,7 +25,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/asignaciones/",
+            "/api1/asignaciones/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -55,7 +55,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/asignaciones/",
+            "/api1/asignaciones/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data={"usuario": "solicitante@siget.cl"},
@@ -84,7 +84,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/asignaciones/",
+            "/api1/asignaciones/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data={"equipo": "ACT-0010"},
@@ -113,7 +113,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/asignaciones/",
+            "/api1/asignaciones/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data={"equipo": "INEXISTENTE-999"},
@@ -144,7 +144,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/asignaciones/",
+            "/api1/asignaciones/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
         )
@@ -168,12 +168,12 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
 
     def test_06_usuario_no_autenticado_recibe_403(self):
         """
-        Petición anónima a /api/asignaciones/ recibe 403.
+        Petición anónima a /api1/asignaciones/ recibe 403.
         """
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/asignaciones/",
+            "/api1/asignaciones/",
             usuario_id=None,
         )
         view = AsignacionListCreateView.as_view()
@@ -187,7 +187,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
         for usuario_id in (1, 2, 3):
             with self.subTest(usuario_id=usuario_id):
                 request = crear_request_con_sesion(
-                    self.factory, "GET", "/api/asignaciones/200/", usuario_id=usuario_id,
+                    self.factory, "GET", "/api1/asignaciones/200/", usuario_id=usuario_id,
                 )
                 with patch.object(Asignacion.objects, "select_related") as consulta:
                     consulta.return_value.get.return_value = self.asignacion_activa
@@ -198,7 +198,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
 
     def test_detalle_inexistente_devuelve_404(self):
         request = crear_request_con_sesion(
-            self.factory, "GET", "/api/asignaciones/99999/", usuario_id=1,
+            self.factory, "GET", "/api1/asignaciones/99999/", usuario_id=1,
         )
         with patch.object(Asignacion.objects, "select_related") as consulta:
             consulta.return_value.get.side_effect = Asignacion.DoesNotExist
@@ -208,7 +208,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
 
     def test_detalle_ajeno_devuelve_403(self):
         request = crear_request_con_sesion(
-            self.factory, "GET", "/api/asignaciones/200/", usuario_id=4,
+            self.factory, "GET", "/api1/asignaciones/200/", usuario_id=4,
         )
         with patch.object(Asignacion.objects, "select_related") as consulta:
             consulta.return_value.get.return_value = self.asignacion_activa
@@ -218,7 +218,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
     def test_detalle_y_estados_rechazan_anonimos(self):
         for vista, kwargs in ((AsignacionDetailView, {"pk": 200}), (EstadoAsignacionListView, {})):
             with self.subTest(vista=vista.__name__):
-                request = crear_request_con_sesion(self.factory, "GET", "/api/asignaciones/")
+                request = crear_request_con_sesion(self.factory, "GET", "/api1/asignaciones/")
                 response = vista.as_view()(request, **kwargs)
                 self.assertEqual(response.status_code, 403)
 
@@ -229,7 +229,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
         ):
             with self.subTest(vista=vista.__name__):
                 request = crear_request_con_sesion(
-                    self.factory, "GET", "/api/asignaciones/", usuario_id=3,
+                    self.factory, "GET", "/api1/asignaciones/", usuario_id=3,
                     roles=[ROL_ADMINISTRADOR],
                 )
                 with (
@@ -246,7 +246,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
 
     def test_catalogo_de_estados_para_administrador(self):
         request = crear_request_con_sesion(
-            self.factory, "GET", "/api/asignaciones/estados/", usuario_id=1,
+            self.factory, "GET", "/api1/asignaciones/estados/", usuario_id=1,
         )
         with patch.object(EstadoAsignacion.objects, "all") as consulta:
             consulta.return_value.order_by.return_value = [
@@ -261,7 +261,7 @@ class ConsultarAsignacionesTests(AsignacionesTestBase):
 
     def test_filtros_numericos_se_combinan_en_el_listado_administrativo(self):
         request = crear_request_con_sesion(
-            self.factory, "GET", "/api/asignaciones/", usuario_id=1,
+            self.factory, "GET", "/api1/asignaciones/", usuario_id=1,
             data={"usuario": "3", "equipo": "10", "estado": "1"},
         )
         with patch.object(Asignacion.objects, "select_related") as consulta:

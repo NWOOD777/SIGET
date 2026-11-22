@@ -1,6 +1,6 @@
 # Consultar una asignación
 
-Ruta: `/api/asignaciones/{id}/`
+Ruta: `/api1/asignaciones/{id}/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

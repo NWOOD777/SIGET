@@ -1,6 +1,6 @@
 # Uso general y autenticación
 
-La dirección base y las credenciales se preparan en [configuración de la aplicación](../Manual%20de%20instalaci%C3%B3n%20del%20sistema.md#configurar-el-servidor). Las rutas conservan la barra final `/`. Las peticiones a `/api/` reciben y devuelven datos en formato JSON; se recomienda indicar `Accept: application/json` y, al enviar datos, `Content-Type: application/json`.
+La dirección base y las credenciales se preparan en [configuración de la aplicación](../Manual%20de%20instalaci%C3%B3n%20del%20sistema.md#configurar-el-servidor). Las rutas conservan la barra final `/`. Las peticiones a `/api1/`, `/api2/` y `/api3/` reciben y devuelven datos en formato JSON; se recomienda indicar `Accept: application/json` y, al enviar datos, `Content-Type: application/json`.
 
 Para utilizar la API se debe iniciar sesión con Auth0 y contar con una cuenta SIGET activa. Los perfiles se describen en [usuarios del sistema](../../../../../README.md#usuarios-del-sistema). Los permisos se resuelven mediante roles locales en PostgreSQL.
 

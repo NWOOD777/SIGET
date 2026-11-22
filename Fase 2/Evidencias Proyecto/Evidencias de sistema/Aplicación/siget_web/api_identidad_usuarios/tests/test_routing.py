@@ -81,3 +81,28 @@ class UrlsRoutingTests(SimpleTestCase):
                 with self.assertRaises(Resolver404):
                     resolve(ruta)
 
+
+    def test_apis_resuelven_con_su_prefijo(self):
+        rutas = (
+            ("/api1/activos/", "api_activos_asignaciones"),
+            ("/api1/solicitudes-asignacion/", "api_activos_asignaciones"),
+            ("/api1/asignaciones/", "api_activos_asignaciones"),
+            ("/api2/tickets/", "api_service_desk_taller"),
+            ("/api2/ordenes-trabajo/", "api_service_desk_taller"),
+            ("/api2/repuestos/", "api_service_desk_taller"),
+            ("/api2/reportes/dashboard/", "api_service_desk_taller"),
+            ("/api2/auditoria/", "api_service_desk_taller"),
+            ("/api3/usuarios/me/", "api_identidad_usuarios"),
+        )
+        for ruta, paquete in rutas:
+            with self.subTest(ruta=ruta):
+                vista = resolve(ruta).func
+                self.assertTrue(vista.cls.__module__.startswith(paquete + "."))
+
+    def test_prefijos_no_exponen_recursos_de_otras_apis(self):
+        for ruta in (
+            "/api1/tickets/", "/api1/usuarios/", "/api2/activos/",
+            "/api2/usuarios/", "/api3/activos/", "/api3/tickets/",
+        ):
+            with self.subTest(ruta=ruta), self.assertRaises(Resolver404):
+                resolve(ruta)

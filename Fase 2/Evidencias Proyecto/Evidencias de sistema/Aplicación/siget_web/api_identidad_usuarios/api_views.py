@@ -52,7 +52,7 @@ def _obtener_ip(request: Request) -> str | None:
 
 class UsuarioActualAPIView(APIView):
     """
-    GET /api/usuarios/me/
+    GET /api3/usuarios/me/
     Identidad, roles y permisos efectivos del usuario autenticado (sesión Web o
     access token de la aplicación de Escritorio). Disponible para cualquier
     cuenta SIGET activa; no permite consultar a otros usuarios.
@@ -72,7 +72,7 @@ class UsuarioActualAPIView(APIView):
 
 class UsuarioListAPIView(APIView):
     """
-    GET /api/usuarios/
+    GET /api3/usuarios/
     Lista todos los usuarios registrados en SIGET junto con sus roles asignados.
     Exclusivo para Administrador del sistema.
     """
@@ -87,7 +87,7 @@ class UsuarioListAPIView(APIView):
 
 class UsuarioAprovisionarAPIView(APIView):
     """
-    POST /api/usuarios/aprovisionar/
+    POST /api3/usuarios/aprovisionar/
     Aprovisiona un nuevo usuario mediante Auth0 y lo vincula en PostgreSQL con su rol inicial.
     Exclusivo para Administrador del sistema.
     """
@@ -168,7 +168,7 @@ class UsuarioAdministracionAPIView(APIView):
 
 class UsuarioAccesoDetailAPIView(APIView):
     """
-    GET /api/usuarios/<pk>/acceso/
+    GET /api3/usuarios/<pk>/acceso/
     Consulta los roles asignados y permisos efectivos consolidados de un usuario.
     Exclusivo para Administrador del sistema.
     """
@@ -185,7 +185,7 @@ class UsuarioAccesoDetailAPIView(APIView):
 
 class UsuarioRolesAPIView(APIView):
     """
-    POST /api/usuarios/<pk>/roles/
+    POST /api3/usuarios/<pk>/roles/
     Asigna o modifica la colección completa de roles de un usuario.
     Exclusivo para Administrador del sistema.
     """
@@ -220,7 +220,7 @@ class UsuarioRolesAPIView(APIView):
 
 class UsuarioRolDeleteAPIView(APIView):
     """
-    DELETE /api/usuarios/<pk>/roles/<id_rol>/
+    DELETE /api3/usuarios/<pk>/roles/<id_rol>/
     Retira un rol específico asignado a un usuario.
     Exclusivo para Administrador del sistema.
     """
@@ -255,7 +255,7 @@ class UsuarioRolDeleteAPIView(APIView):
 
 class RolListAPIView(APIView):
     """
-    GET /api/usuarios/roles/
+    GET /api3/usuarios/roles/
     Lista los roles oficiales del sistema junto con los permisos asociados a cada uno.
     Exclusivo para Administrador del sistema.
     """
@@ -269,8 +269,8 @@ class RolListAPIView(APIView):
 
 class RolPermisoManageAPIView(APIView):
     """
-    POST   /api/usuarios/roles/<id_rol>/permisos/          -> Asigna permiso a un rol
-    DELETE /api/usuarios/roles/<id_rol>/permisos/<id_permiso>/ -> Retira permiso de un rol
+    POST   /api3/usuarios/roles/<id_rol>/permisos/          -> Asigna permiso a un rol
+    DELETE /api3/usuarios/roles/<id_rol>/permisos/<id_permiso>/ -> Retira permiso de un rol
     Exclusivo para Administrador del sistema.
     """
 

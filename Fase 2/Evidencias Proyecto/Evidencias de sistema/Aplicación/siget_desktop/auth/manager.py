@@ -1,7 +1,7 @@
 """
 Orquestador de autenticación OAuth 2.0 / PKCE para la aplicación de escritorio.
 Coordina el inicio en navegador, la recepción de código, el intercambio de tokens
-y la sincronización de la sesión con el backend Django (/api/usuarios/me/).
+y la sincronización de la sesión con el backend Django (/api3/usuarios/me/).
 """
 
 from __future__ import annotations
@@ -209,8 +209,8 @@ class AuthManager:
         return resp.json()
 
     def _sincronizar_perfil_con_backend(self, access_token: str) -> dict:
-        """Consulta /api/usuarios/me/ en Django para verificar la cuenta y permisos."""
-        url = f"{config.api_base_url}/api/usuarios/me/"
+        """Consulta /api3/usuarios/me/ en Django para verificar la cuenta y permisos."""
+        url = f"{config.api_base_url}/api3/usuarios/me/"
         headers = {
             "Authorization": f"Bearer {access_token}",
             "Accept": "application/json",

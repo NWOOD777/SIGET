@@ -1,6 +1,6 @@
 # Consultar y registrar activos
 
-Ruta: `/api/activos/`
+Ruta: `/api1/activos/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
@@ -9,7 +9,7 @@ Ruta: `/api/activos/`
 
 ## Consultar
 
-`GET /api/activos/` admite los siguientes filtros, combinables entre sí:
+`GET /api1/activos/` admite los siguientes filtros, combinables entre sí:
 
 | Parámetro | Búsqueda |
 | --- | --- |
@@ -18,13 +18,13 @@ Ruta: `/api/activos/`
 | `ubicacion` | Identificador o nombre del área. |
 | `estado` | Nombre del estado, por ejemplo `Disponible`. |
 
-Ejemplo: `/api/activos/?tipo=Notebook&estado=Disponible`.
+Ejemplo: `/api1/activos/?tipo=Notebook&estado=Disponible`.
 
 Cada registro utiliza la estructura de la [consulta de detalle del activo](detalle_y_modificacion.md).
 
 ## Registrar
 
-`POST /api/activos/`
+`POST /api1/activos/`
 
 ```json
 {

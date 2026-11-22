@@ -58,7 +58,7 @@ class AsignarTicketPostgreSQLTests(PostgreSQLTestBase):
         self.assertEqual(self.ticket.id_estado_ticket, antes.id_estado_ticket)
         self.assertEqual(self.ticket.fecha_creacion, antes.fecha_creacion)
         self.assertEqual(self.ticket.fecha_resolucion, antes.fecha_resolucion)
-        detalle = self.cliente(self.admin).get(f"/api/tickets/{self.ticket.pk}/")
+        detalle = self.cliente(self.admin).get(f"/api2/tickets/{self.ticket.pk}/")
         self.assertEqual(response.data, detalle.data)
         self.http.assert_not_called()
 
@@ -278,7 +278,7 @@ class AsignarTicketPostgreSQLTests(PostgreSQLTestBase):
 
     def test_ruta_solo_admite_post_y_consultas_siguen_disponibles(self):
         self.assertEqual(self.cliente(self.admin).get(self.url).status_code, 405)
-        for ruta in ("/api/tickets/", f"/api/tickets/{self.ticket.pk}/", "/api/tickets/estados/"):
+        for ruta in ("/api2/tickets/", f"/api2/tickets/{self.ticket.pk}/", "/api2/tickets/estados/"):
             self.assertEqual(self.cliente(self.admin).get(ruta).status_code, 200)
         self.sin_efectos()
 

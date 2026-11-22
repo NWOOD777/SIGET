@@ -1,12 +1,12 @@
 # Aprovisionar un usuario
 
-Ruta: `/api/usuarios/aprovisionar/`
+Ruta: `/api3/usuarios/aprovisionar/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
 | `POST` | Administrador del sistema. | `201`, ficha de acceso del usuario creado. |
 
-`POST /api/usuarios/aprovisionar/`
+`POST /api3/usuarios/aprovisionar/`
 
 ```json
 {

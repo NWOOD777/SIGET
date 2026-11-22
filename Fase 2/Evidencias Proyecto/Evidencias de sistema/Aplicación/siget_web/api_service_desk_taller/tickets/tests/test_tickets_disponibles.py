@@ -27,7 +27,7 @@ class FiltroSinAsignarTests(PostgreSQLTestBase):
         self.resuelto.save(update_fields=["id_estado_ticket"])
 
     def consultar(self, usuario, parametros=None):
-        response = self.cliente(usuario).get("/api/tickets/", parametros or {})
+        response = self.cliente(usuario).get("/api2/tickets/", parametros or {})
         self.assertEqual(response.status_code, 200, response.data)
         self.assertIsInstance(response.data, list)
         return response.data
@@ -71,7 +71,7 @@ class FiltroSinAsignarTests(PostgreSQLTestBase):
         auditorias = BitacoraAuditoria.objects.count()
         for valor in ("", "1", "0", "yes", "TRUE", "False", "null", " true "):
             with self.subTest(valor=valor):
-                response = self.cliente(self.tecnico).get("/api/tickets/", {"sin_asignar": valor})
+                response = self.cliente(self.tecnico).get("/api2/tickets/", {"sin_asignar": valor})
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual([str(e) for e in response.data["sin_asignar"]], ["Utilice true o false."])
         self.assertEqual(BitacoraAuditoria.objects.count(), auditorias)
@@ -83,12 +83,12 @@ class FiltroSinAsignarTests(PostgreSQLTestBase):
         self.assertEqual(self.ids(self.tecnico, {"search": "Asignado", "sin_asignar": "true"}), [])
 
     def test_sin_asignar_no_omite_autenticacion(self):
-        response = self.cliente().get("/api/tickets/", {"sin_asignar": "true"})
+        response = self.cliente().get("/api2/tickets/", {"sin_asignar": "true"})
         self.assertEqual(response.status_code, 403)
 
     def test_tomar_elimina_ticket_del_filtro_sin_cambiar_consulta_general(self):
         self.assertIn(self.libre.pk, self.ids(self.tecnico, {"sin_asignar": "true"}))
-        response = self.cliente(self.tecnico).post(f"/api/tickets/{self.libre.pk}/tomar/")
+        response = self.cliente(self.tecnico).post(f"/api2/tickets/{self.libre.pk}/tomar/")
         self.assertEqual(response.status_code, 200, response.data)
         self.assertNotIn(self.libre.pk, self.ids(self.tecnico, {"sin_asignar": "true"}))
         self.assertIn(self.libre.pk, self.ids(self.tecnico))

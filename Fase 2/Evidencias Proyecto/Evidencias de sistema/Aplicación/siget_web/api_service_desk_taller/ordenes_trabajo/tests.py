@@ -77,7 +77,7 @@ class AnularAsignacionRepuestoOTSerializerTests(SimpleTestCase):
 
 class AsignacionRepuestosPostgreSQLTests(PostgreSQLTestBase):
     def test_rbac_solo_tecnico_puede_asignar(self):
-        url = "/api/ordenes-trabajo/1/repuestos/"
+        url = "/api2/ordenes-trabajo/1/repuestos/"
         datos = {
             "id_repuesto": 1,
             "cantidad": 2,
@@ -97,7 +97,7 @@ class AsignacionRepuestosPostgreSQLTests(PostgreSQLTestBase):
             )
 
     def test_rbac_solo_tecnico_puede_anular(self):
-        url = "/api/ordenes-trabajo/1/repuestos/1/anular/"
+        url = "/api2/ordenes-trabajo/1/repuestos/1/anular/"
         datos = {
             "motivo": "Prueba de autorización",
         }
@@ -143,7 +143,7 @@ class AsignacionRepuestosIntegracionTests(EstadoFixture):
             precio_unitario=Decimal("15000.00"),
         )
 
-        self.url = f"/api/ordenes-trabajo/{self.orden.pk}/repuestos/"
+        self.url = f"/api2/ordenes-trabajo/{self.orden.pk}/repuestos/"
 
     def asignar(self, cantidad=2):
         return self.cliente(self.tecnico).post(
@@ -389,5 +389,5 @@ class AsignacionRepuestosIntegracionTests(EstadoFixture):
 
     def test_consulta_del_catalogo_permite_tecnico_y_administrador(self):
         for usuario in [self.tecnico, self.admin]:
-            self.assertEqual(self.cliente(usuario).get("/api/repuestos/").status_code, 200)
-        self.assertEqual(self.cliente(self.solicitante).get("/api/repuestos/").status_code, 403)
+            self.assertEqual(self.cliente(usuario).get("/api2/repuestos/").status_code, 200)
+        self.assertEqual(self.cliente(self.solicitante).get("/api2/repuestos/").status_code, 403)

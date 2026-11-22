@@ -1,6 +1,6 @@
 # Órdenes de trabajo
 
-Las rutas `/api/ordenes-trabajo/` requieren una cuenta activa con rol Técnico de
+Las rutas `/api2/ordenes-trabajo/` requieren una cuenta activa con rol Técnico de
 soporte. Admiten token Bearer del escritorio o sesión Web; las escrituras con
 sesión requieren CSRF. El backend obtiene el usuario desde la sesión o el token.
 
@@ -10,7 +10,7 @@ de estado. Si una validación falla, la operación se revierte.
 
 ## Listar OT
 
-`GET /api/ordenes-trabajo/`
+`GET /api2/ordenes-trabajo/`
 
 Devuelve `200` con las órdenes ordenadas desde la fecha de inicio más reciente.
 Cada registro incluye el código de la OT, ticket, activo, estado, diagnóstico,
@@ -18,7 +18,7 @@ procedimiento, fechas y técnico responsable. Si no hay órdenes, devuelve `[]`.
 
 ## Crear OT
 
-`POST /api/ordenes-trabajo/`
+`POST /api2/ordenes-trabajo/`
 
 ```json
 {
@@ -41,21 +41,21 @@ Una creación correcta devuelve `201`, registra el diagnóstico y deja la orden
 
 ## Consultar técnicos disponibles
 
-`GET /api/ordenes-trabajo/tecnicos-disponibles/`
+`GET /api2/ordenes-trabajo/tecnicos-disponibles/`
 
 Devuelve `200` con los identificadores y nombres de las cuentas activas con rol
 Técnico de soporte. Se utiliza para seleccionar al responsable de una reasignación.
 
 ## Consultar historial
 
-`GET /api/ordenes-trabajo/{id}/historial/`
+`GET /api2/ordenes-trabajo/{id}/historial/`
 
 Devuelve `200` con los eventos de la orden: acción, fecha, usuario y detalle.
 Una orden inexistente devuelve `404`.
 
 ## Iniciar reparación
 
-`POST /api/ordenes-trabajo/{id}/iniciar-reparacion/`
+`POST /api2/ordenes-trabajo/{id}/iniciar-reparacion/`
 
 Requiere una OT **En Diagnóstico**, un diagnóstico reparable y el equipo **En revisión**.
 Devuelve `200`, cambia la orden a **En Reparación** y el activo a **En reparación**.
@@ -63,7 +63,7 @@ Registra el cambio de estado del equipo y la operación en auditoría.
 
 ## Pausar OT
 
-`POST /api/ordenes-trabajo/{id}/pausar/`
+`POST /api2/ordenes-trabajo/{id}/pausar/`
 
 ```json
 {"justificacion": "Esperando repuesto"}
@@ -75,7 +75,7 @@ registrando el motivo y la fase anterior en auditoría.
 
 ## Reasignar OT
 
-`POST /api/ordenes-trabajo/{id}/reasignar/`
+`POST /api2/ordenes-trabajo/{id}/reasignar/`
 
 ```json
 {"id_tecnico_responsable": 2, "observaciones": "Continuidad de atención"}
@@ -87,7 +87,7 @@ registra la observación y el aviso. El responsable del ticket se conserva.
 
 ## Reanudar OT
 
-`POST /api/ordenes-trabajo/{id}/reanudar/`
+`POST /api2/ordenes-trabajo/{id}/reanudar/`
 
 Requiere una OT **Pausada**. Devuelve `200` y restaura la fase registrada al pausar:
 **En Diagnóstico** o **En Reparación**. Comprueba que el activo tenga el estado

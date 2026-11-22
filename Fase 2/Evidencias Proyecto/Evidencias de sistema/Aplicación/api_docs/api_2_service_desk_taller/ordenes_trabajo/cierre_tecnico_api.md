@@ -1,6 +1,6 @@
 # Cierre técnico de una orden de trabajo
 
-`POST /api/ordenes-trabajo/{id}/completar/`
+`POST /api2/ordenes-trabajo/{id}/completar/`
 
 Requiere una cuenta activa de Técnico de soporte con los permisos `OT_GESTIONAR`
 y `TICKET_ATENDER`. La identidad se obtiene del acceso autenticado. Las peticiones

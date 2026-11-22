@@ -6,9 +6,9 @@ el permiso `AUDITORIA_CONSULTAR`.
 
 | Método | Ruta | Función |
 |---|---|---|
-| GET | `/api/auditoria/` | Consultar eventos con filtros y paginación. |
-| GET | `/api/auditoria/{id}/` | Ver el detalle de un evento. |
-| GET | `/api/auditoria/opciones/` | Buscar actores o equipos para aplicar un filtro. |
+| GET | `/api2/auditoria/` | Consultar eventos con filtros y paginación. |
+| GET | `/api2/auditoria/{id}/` | Ver el detalle de un evento. |
+| GET | `/api2/auditoria/opciones/` | Buscar actores o equipos para aplicar un filtro. |
 
 ## Filtros del listado
 
@@ -61,7 +61,7 @@ El detalle devuelve `200` con un evento o `404` si no existe.
 
 ## Opciones para seleccionar filtros
 
-`GET /api/auditoria/opciones/?tipo=usuario|activo&search=texto`
+`GET /api2/auditoria/opciones/?tipo=usuario|activo&search=texto`
 
 Devuelve `results` y `has_more`, con hasta 20 opciones por consulta. La búsqueda
 admite hasta 120 caracteres. Los actores incluyen `id` y `etiqueta`; los equipos,

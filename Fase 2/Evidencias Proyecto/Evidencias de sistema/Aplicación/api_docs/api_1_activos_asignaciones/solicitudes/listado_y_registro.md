@@ -1,6 +1,6 @@
 # Consultar y crear solicitudes de asignación
 
-Ruta: `/api/solicitudes-asignacion/`
+Ruta: `/api1/solicitudes-asignacion/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
@@ -9,11 +9,11 @@ Ruta: `/api/solicitudes-asignacion/`
 
 ## Consultar
 
-`GET /api/solicitudes-asignacion/` admite `estado` y `categoria` por identificador o nombre; `search` busca en motivo, categoría o identificador de solicitud. El Administrador y el Técnico también pueden filtrar por `usuario`, usando identificador, correo, nombres o apellidos. El alcance del Solicitante siempre se limita a sus registros. Para revisar las solicitudes pendientes se utiliza `/api/solicitudes-asignacion/?estado=Pendiente`.
+`GET /api1/solicitudes-asignacion/` admite `estado` y `categoria` por identificador o nombre; `search` busca en motivo, categoría o identificador de solicitud. El Administrador y el Técnico también pueden filtrar por `usuario`, usando identificador, correo, nombres o apellidos. El alcance del Solicitante siempre se limita a sus registros. Para revisar las solicitudes pendientes se utiliza `/api1/solicitudes-asignacion/?estado=Pendiente`.
 
 ## Crear
 
-`POST /api/solicitudes-asignacion/`
+`POST /api1/solicitudes-asignacion/`
 
 ```json
 {"id_categoria": 1, "motivo": "Equipo requerido para actividades de trabajo"}

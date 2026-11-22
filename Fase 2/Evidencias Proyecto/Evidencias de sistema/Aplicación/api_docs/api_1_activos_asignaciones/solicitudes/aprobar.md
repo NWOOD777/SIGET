@@ -1,6 +1,6 @@
 # Aprobar una solicitud
 
-Ruta: `/api/solicitudes-asignacion/{id}/aprobar/`
+Ruta: `/api1/solicitudes-asignacion/{id}/aprobar/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

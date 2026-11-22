@@ -14,7 +14,7 @@ from api_identidad_usuarios.tests.test_integracion_postgresql import PostgreSQLT
 class GestionSolicitudPostgreSQLTests(PostgreSQLTestBase):
     def pendiente(self):
         self.activo()
-        r = self.cliente(self.solicitante).post('/api/solicitudes-asignacion/', {
+        r = self.cliente(self.solicitante).post('/api1/solicitudes-asignacion/', {
             'id_categoria': self.categoria.pk, 'motivo': 'Trabajo de campo',
         }, format='json')
         self.assertEqual(r.status_code, 201, r.data)
@@ -24,7 +24,7 @@ class GestionSolicitudPostgreSQLTests(PostgreSQLTestBase):
         if datos is None:
             datos = {'motivo_rechazo': 'Sin justificación de uso'} if accion == 'rechazar' else {}
         return self.cliente(usuario or self.admin).post(
-            f'/api/solicitudes-asignacion/{solicitud.pk}/{accion}/', datos, format='json')
+            f'/api1/solicitudes-asignacion/{solicitud.pk}/{accion}/', datos, format='json')
 
     def test_consulta_pendientes_por_estado_y_categoria(self):
         s = self.pendiente()
@@ -32,10 +32,10 @@ class GestionSolicitudPostgreSQLTests(PostgreSQLTestBase):
             id_estado_solicitud=EstadoSolicitudAsignacion.objects.get(nombre='Rechazada'), motivo='Resuelta')
         c = self.cliente(self.admin)
         for estado in ('Pendiente', getattr(s, "id_estado_solicitud_id")):
-            r = c.get('/api/solicitudes-asignacion/', {'estado': estado, 'categoria': self.categoria.pk})
+            r = c.get('/api1/solicitudes-asignacion/', {'estado': estado, 'categoria': self.categoria.pk})
             self.assertEqual(r.status_code, 200)
             self.assertEqual([v['id_solicitud'] for v in r.data], [s.pk])
-        self.assertEqual(self.cliente().get('/api/solicitudes-asignacion/', {'estado': 'Pendiente'}).status_code, 403)
+        self.assertEqual(self.cliente().get('/api1/solicitudes-asignacion/', {'estado': 'Pendiente'}).status_code, 403)
 
     def test_aprobar_registra_resolutor_fecha_auditoria_y_no_reserva_activo(self):
         s = self.pendiente()
@@ -84,7 +84,7 @@ class GestionSolicitudPostgreSQLTests(PostgreSQLTestBase):
 
     def test_solicitud_inexistente_en_consulta_aprobacion_y_rechazo(self):
         s = SolicitudAsignacion(id_solicitud=99999)
-        self.assertEqual(self.cliente(self.admin).get('/api/solicitudes-asignacion/99999/').status_code, 404)
+        self.assertEqual(self.cliente(self.admin).get('/api1/solicitudes-asignacion/99999/').status_code, 404)
         for accion in ('aprobar', 'rechazar'):
             self.assertEqual(self.resolver(s, accion).status_code, 404)
         self.assertFalse(BitacoraAuditoria.objects.exists())
@@ -122,7 +122,7 @@ class GestionSolicitudPostgreSQLTests(PostgreSQLTestBase):
             for accion in ('aprobar', 'rechazar'):
                 self.assertEqual(self.resolver(s, accion, usuario=usuario).status_code, 403)
         for accion in ('aprobar', 'rechazar'):
-            self.assertEqual(self.cliente().post(f'/api/solicitudes-asignacion/{s.pk}/{accion}/',
+            self.assertEqual(self.cliente().post(f'/api1/solicitudes-asignacion/{s.pk}/{accion}/',
                 {'motivo_rechazo': 'Sin sesión'}, format='json').status_code, 403)
         s.refresh_from_db()
         self.assertEqual(s.id_estado_solicitud.nombre, 'Pendiente')
@@ -144,7 +144,7 @@ class GestionSolicitudPostgreSQLTests(PostgreSQLTestBase):
         s = self.pendiente()
         def decidir(c, n):
             accion = 'aprobar' if n == 1 else 'rechazar'
-            return c.post(f'/api/solicitudes-asignacion/{s.pk}/{accion}/',
+            return c.post(f'/api1/solicitudes-asignacion/{s.pk}/{accion}/',
                 {'motivo_rechazo': 'Decisión concurrente'}, format='json').status_code
         self.assertCountEqual(self.competir(decidir), [200, 400])
         self.assertEqual(BitacoraAuditoria.objects.filter(accion__in=['SOLICITUD_APROBADA', 'SOLICITUD_RECHAZADA']).count(), 1)
@@ -156,7 +156,7 @@ class GestionSolicitudPostgreSQLTests(PostgreSQLTestBase):
     def test_dos_aprobaciones_simultaneas_no_duplican_auditoria(self):
         s = self.pendiente()
         self.assertCountEqual(self.competir(lambda c, n: c.post(
-            f'/api/solicitudes-asignacion/{s.pk}/aprobar/', {}, format='json').status_code), [200, 400])
+            f'/api1/solicitudes-asignacion/{s.pk}/aprobar/', {}, format='json').status_code), [200, 400])
         self.assertEqual(BitacoraAuditoria.objects.filter(accion='SOLICITUD_APROBADA').count(), 1)
 
     def test_error_sql_en_auditoria_revierte_aprobacion_y_rechazo(self):

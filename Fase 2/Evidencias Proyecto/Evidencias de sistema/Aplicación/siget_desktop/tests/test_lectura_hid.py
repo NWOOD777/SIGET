@@ -168,7 +168,7 @@ class LecturaHIDTests(unittest.TestCase):
     def test_servicio_consulta_con_contexto_y_no_escribe(self, cliente):
         cliente.get.return_value = FICHA
         self.assertEqual(identificar_activo("ACT-0007", id_solicitud=4), FICHA)
-        cliente.get.assert_called_once_with("/api/activos/identificar/", params={"identificador": "ACT-0007", "id_solicitud": 4})
+        cliente.get.assert_called_once_with("/api1/activos/identificar/", params={"identificador": "ACT-0007", "id_solicitud": 4})
         cliente.post.assert_not_called()
 
     @patch("siget_desktop.ui.dialogs.ordenes_trabajo_dialogs.ApiWorker")

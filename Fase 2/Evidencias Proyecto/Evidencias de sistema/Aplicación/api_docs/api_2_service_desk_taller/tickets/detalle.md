@@ -1,6 +1,6 @@
 # Consultar un ticket
 
-Ruta: `/api/tickets/{id}/`
+Ruta: `/api2/tickets/{id}/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

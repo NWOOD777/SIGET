@@ -8,17 +8,17 @@ Las rutas de acceso Web devuelven páginas o redirecciones. `/admin/` es el pane
 
 | Métodos | Ruta | Documento |
 |---|---|---|
-| GET | `/api/usuarios/me/` | [Consultar identidad y acceso propios](identidad_actual.md) |
-| GET | `/api/usuarios/` | [Consultar usuarios](listado_usuarios.md) |
-| POST | `/api/usuarios/aprovisionar/` | [Aprovisionar un usuario](aprovisionar.md) |
-| PATCH, DELETE | `/api/usuarios/{id}/` | [Administrar estado y eliminación de cuentas](administracion_cuentas.md) |
-| PATCH | `/api/usuarios/{id}/identificacion/` | [Corregir identificación institucional](acceso_usuario.md) |
-| GET | `/api/usuarios/{id}/acceso/` | [Consultar acceso de un usuario](acceso_usuario.md) |
-| POST | `/api/usuarios/{id}/roles/` | [Actualizar roles de un usuario](asignar_roles.md) |
-| DELETE | `/api/usuarios/{id}/roles/{id_rol}/` | [Retirar un rol de un usuario](retirar_rol.md) |
-| GET | `/api/usuarios/roles/` | [Consultar roles y sus permisos](catalogo_roles.md) |
-| POST | `/api/usuarios/roles/{id_rol}/permisos/` | [Asociar un permiso a un rol](asignar_permiso.md) |
-| DELETE | `/api/usuarios/roles/{id_rol}/permisos/{id_permiso}/` | [Retirar un permiso de un rol](retirar_permiso.md) |
+| GET | `/api3/usuarios/me/` | [Consultar identidad y acceso propios](identidad_actual.md) |
+| GET | `/api3/usuarios/` | [Consultar usuarios](listado_usuarios.md) |
+| POST | `/api3/usuarios/aprovisionar/` | [Aprovisionar un usuario](aprovisionar.md) |
+| PATCH, DELETE | `/api3/usuarios/{id}/` | [Administrar estado y eliminación de cuentas](administracion_cuentas.md) |
+| PATCH | `/api3/usuarios/{id}/identificacion/` | [Corregir identificación institucional](acceso_usuario.md) |
+| GET | `/api3/usuarios/{id}/acceso/` | [Consultar acceso de un usuario](acceso_usuario.md) |
+| POST | `/api3/usuarios/{id}/roles/` | [Actualizar roles de un usuario](asignar_roles.md) |
+| DELETE | `/api3/usuarios/{id}/roles/{id_rol}/` | [Retirar un rol de un usuario](retirar_rol.md) |
+| GET | `/api3/usuarios/roles/` | [Consultar roles y sus permisos](catalogo_roles.md) |
+| POST | `/api3/usuarios/roles/{id_rol}/permisos/` | [Asociar un permiso a un rol](asignar_permiso.md) |
+| DELETE | `/api3/usuarios/roles/{id_rol}/permisos/{id_permiso}/` | [Retirar un permiso de un rol](retirar_permiso.md) |
 | GET | `/` | [Acceder al portal](web/inicio.md) |
 | GET | `/mis-equipos/` y `/mis-equipos/{id_asignacion}/` | [Mis equipos y su detalle](web/mis_equipos.md) |
 | GET, POST | `/notificaciones/`, `/notificaciones/{id}/`, `/notificaciones/{id}/leer/` y `/notificaciones/{id}/abrir/` | [Centro de notificaciones en plataforma](web/notificaciones.md) |

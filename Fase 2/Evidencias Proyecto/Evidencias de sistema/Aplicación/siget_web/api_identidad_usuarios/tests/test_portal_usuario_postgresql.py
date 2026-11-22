@@ -62,7 +62,7 @@ class PortalUsuarioPostgreSQLTests(PostgreSQLTestBase):
         cliente: Any = APIClient()
         cliente.credentials(HTTP_AUTHORIZATION="Bearer token-de-prueba")
         with patch("api_identidad_usuarios.authentication.validar_access_token", return_value={"sub": self.solicitante.identificador_externo}):
-            response = cliente.post("/api/tickets/", {"asunto": "No permitido", "descripcion": "Escritorio"}, format="json")
+            response = cliente.post("/api2/tickets/", {"asunto": "No permitido", "descripcion": "Escritorio"}, format="json")
         self.assertEqual(response.status_code, 403, response.data)
         self.assertFalse(Ticket.objects.exists())
 
@@ -70,9 +70,9 @@ class PortalUsuarioPostgreSQLTests(PostgreSQLTestBase):
         ticket = crear_ticket(self.solicitante, "Falla", "Descripción")
         for usuario in (self.admin, self.tecnico):
             cliente = self.cliente(usuario)
-            self.assertEqual(cliente.get(f"/api/tickets/{ticket.pk}/").status_code, 200)
-            self.assertEqual(cliente.post("/api/tickets/", {"asunto": "Manual", "descripcion": "No permitido"}, format="json").status_code, 403)
-        self.assertEqual(self.cliente(self.otro).get(f"/api/tickets/{ticket.pk}/").status_code, 403)
+            self.assertEqual(cliente.get(f"/api2/tickets/{ticket.pk}/").status_code, 200)
+            self.assertEqual(cliente.post("/api2/tickets/", {"asunto": "Manual", "descripcion": "No permitido"}, format="json").status_code, 403)
+        self.assertEqual(self.cliente(self.otro).get(f"/api2/tickets/{ticket.pk}/").status_code, 403)
 
     def test_contadores_actualizan_estados_de_solicitud_y_ticket(self):
         from api_activos_asignaciones.asignaciones.services import aprobar_solicitud_asignacion, crear_solicitud_asignacion

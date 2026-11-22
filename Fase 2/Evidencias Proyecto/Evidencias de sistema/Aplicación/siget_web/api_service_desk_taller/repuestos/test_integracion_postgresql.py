@@ -11,7 +11,7 @@ from .models import MovimientoRepuesto, Repuesto
 
 class IngresoRepuestoPostgreSQLTests(PostgreSQLTestBase):
 
-    URL = "/api/repuestos/ingresos/"
+    URL = "/api2/repuestos/ingresos/"
 
     def datos(self, cantidad=5, costo="15000.00"):
         return {

@@ -13,7 +13,7 @@ class IdentificadoresTicketPostgreSQLTests(PostgreSQLTestBase):
                 for identificador in (0, -1, 2147483648, 10**30):
                     with self.subTest(rol=usuario.pk, campo=campo, id=identificador):
                         respuesta = cliente.post(
-                            "/api/tickets/",
+                            "/api2/tickets/",
                             {
                                 "asunto": "Identificador inválido",
                                 "descripcion": "La entrada debe rechazarse sin escribir datos.",

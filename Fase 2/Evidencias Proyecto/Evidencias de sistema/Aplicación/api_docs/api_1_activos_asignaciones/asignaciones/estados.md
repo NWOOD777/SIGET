@@ -1,6 +1,6 @@
 # Consultar estados de asignación
 
-Ruta: `/api/asignaciones/estados/`
+Ruta: `/api1/asignaciones/estados/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

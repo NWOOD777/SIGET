@@ -242,7 +242,7 @@ class ValidacionAccessTokenUnitTests(TestCase):
 class BearerAuthYUsuarioMeIntegrationTests(TestCase):
     """
     Pruebas de integración sobre la API REST de SIGET con autenticación Bearer
-    y endpoint /api/usuarios/me/.
+    y endpoint /api3/usuarios/me/.
     """
 
     def setUp(self):
@@ -362,7 +362,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
 
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_valido_tecnico")
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
 
         self.assertEqual(response.status_code, 200)
         datos = _datos(response)
@@ -399,16 +399,16 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
         client.credentials(HTTP_AUTHORIZATION=f"Bearer {token}")
         with patch("api_identidad_usuarios.tokens._obtener_cliente_jwks") as jwks:
             jwks.return_value.get_signing_key_from_jwt.return_value = key
-            identity = _respuesta(client.get("/api/usuarios/me/"))
+            identity = _respuesta(client.get("/api3/usuarios/me/"))
             self.assertEqual(identity.status_code, 200)
             self.assertEqual(_datos(identity)["id_usuario"], self.usuario_tecnico.pk)
-            inventory = _respuesta(client.get("/api/activos/"))
+            inventory = _respuesta(client.get("/api1/activos/"))
             self.assertEqual(inventory.status_code, 200)
             self.assertIsInstance(inventory.data, list)
             self.usuario_tecnico.activo = False
             self.usuario_tecnico.save(update_fields=["activo"])
             self.assertEqual(
-                _respuesta(client.get("/api/usuarios/me/")).status_code, 403
+                _respuesta(client.get("/api3/usuarios/me/")).status_code, 403
             )
 
     def test_me_api_con_token_admin_retorna_200_y_roles(self):
@@ -420,7 +420,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
 
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_valido_admin")
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
 
         self.assertEqual(response.status_code, 200)
         datos = _datos(response)
@@ -437,7 +437,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
 
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_solicitante")
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
 
         self.assertEqual(response.status_code, 200)
         datos = _datos(response)
@@ -453,7 +453,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
 
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_multirole")
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
 
         self.assertEqual(response.status_code, 200)
         datos = _datos(response)
@@ -468,7 +468,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
 
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_expirado")
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
 
         self.assertEqual(response.status_code, 401)
         self.assertIn("Bearer", response.headers.get("WWW-Authenticate", ""))
@@ -479,7 +479,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
 
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_invalido")
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
 
         self.assertEqual(response.status_code, 401)
         self.assertEqual(_datos(response).get("codigo"), "token_invalido")
@@ -493,7 +493,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
 
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_inactivo")
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
 
         self.assertEqual(response.status_code, 403)
         self.assertEqual(_datos(response).get("codigo"), "cuenta_sin_acceso")
@@ -513,7 +513,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
             }
             client = APIClient()
             client.credentials(HTTP_AUTHORIZATION="Bearer token_no_registrado")
-            response = _respuesta(client.get("/api/usuarios/me/"))
+            response = _respuesta(client.get("/api3/usuarios/me/"))
 
             self.assertEqual(response.status_code, 403)
             self.assertEqual(_datos(response).get("codigo"), "cuenta_sin_acceso")
@@ -525,7 +525,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
 
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_jwks_down")
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
 
         self.assertEqual(response.status_code, 503)
         self.assertEqual(_datos(response).get("codigo"), "identidad_no_disponible")
@@ -541,7 +541,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_tecnico")
         # El Técnico puede consultar el catálogo de categorías de activos (GET protegido)
-        response = _respuesta(client.get("/api/activos/categorias/"))
+        response = _respuesta(client.get("/api1/activos/categorias/"))
         self.assertEqual(response.status_code, 200)
 
     def test_endpoint_administrativo_rechaza_bearer_tecnico(self):
@@ -555,7 +555,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
         client = APIClient()
         client.credentials(HTTP_AUTHORIZATION="Bearer token_tecnico")
         # Listado administrativo de usuarios
-        response = _respuesta(client.get("/api/usuarios/"))
+        response = _respuesta(client.get("/api3/usuarios/"))
         self.assertEqual(response.status_code, 403)
 
     def test_sesion_web_mantiene_compatibilidad(self):
@@ -565,7 +565,7 @@ class BearerAuthYUsuarioMeIntegrationTests(TestCase):
         session["siget_usuario_id"] = self.usuario_admin.id_usuario
         session.save()
 
-        response = _respuesta(client.get("/api/usuarios/me/"))
+        response = _respuesta(client.get("/api3/usuarios/me/"))
         self.assertEqual(response.status_code, 200)
         datos = _datos(response)
         self.assertEqual(datos["correo"], "carlos.admin@siget.cl")

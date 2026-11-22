@@ -39,7 +39,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=None,
             data={"numero_serie": "SN-EDIT-01"},
         )
@@ -59,7 +59,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
             data={"numero_serie": "SN-EDIT-01"},
@@ -86,7 +86,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"numero_serie": "SN-EDIT-01"},
@@ -118,7 +118,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=2,
             roles=[ROL_ADMINISTRADOR],  # Sesión manipulada
             data={"numero_serie": "SN-HACKED"},
@@ -140,12 +140,12 @@ class ModificarActivoTests(ActivosTestBase):
 
     def test_05_carga_de_activo_existente_precarga_datos_correctamente(self):
         """
-        5. GET /api/activos/10/ por usuario autorizado retorna ficha completa del activo para precargar.
+        5. GET /api1/activos/10/ por usuario autorizado retorna ficha completa del activo para precargar.
         """
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=2,
             roles=[ROL_TECNICO],
         )
@@ -175,7 +175,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/999/",
+            "/api1/activos/999/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -211,7 +211,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -254,7 +254,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -291,7 +291,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -325,7 +325,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -372,7 +372,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PUT",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -413,7 +413,7 @@ class ModificarActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "PATCH",
-            "/api/activos/10/",
+            "/api1/activos/10/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,

@@ -21,7 +21,7 @@ La imagen conserva su formato vectorial.
 ## Uso
 
 El escritorio consulta el estado de la etiqueta mediante
-`GET /api/activos/{id}/qr/` y solicita su generación o reimpresión mediante `POST`.
+`GET /api1/activos/{id}/qr/` y solicita su generación o reimpresión mediante `POST`.
 El backend verifica el acceso del Administrador y devuelve el SVG para visualizar,
 imprimir o guardar como PDF. El [contrato de etiquetas](../../api_1_activos_asignaciones/activos/qr.md)
 describe las entradas y respuestas.

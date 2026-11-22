@@ -54,7 +54,7 @@ class ServicesTests(unittest.TestCase):
         mock_client.post.return_value = {"id_usuario": 10, "correo": "nuevo@siget.cl"}
         res = services.aprovisionar_usuario("Ana", "Pérez", "ana@siget.cl", "11.111.111-1", "Técnico de soporte")
         self.assertEqual(res["id_usuario"], 10)
-        mock_client.post.assert_called_with("/api/usuarios/aprovisionar/", json={
+        mock_client.post.assert_called_with("/api3/usuarios/aprovisionar/", json={
             "nombres": "Ana", "apellidos": "Pérez", "correo": "ana@siget.cl",
             "rut": "11.111.111-1", "rol": "Técnico de soporte",
         })
@@ -62,81 +62,81 @@ class ServicesTests(unittest.TestCase):
         mock_client.get.return_value = {"roles": ["Técnico de soporte"], "permisos_efectivos": []}
         acceso = services.obtener_acceso_usuario(10)
         self.assertIn("roles", acceso)
-        mock_client.get.assert_called_with("/api/usuarios/10/acceso/")
+        mock_client.get.assert_called_with("/api3/usuarios/10/acceso/")
 
         mock_client.get.return_value = [{"id_rol": 1, "nombre": "Administrador del sistema"}]
         roles = services.listar_roles_rbac()
         self.assertEqual(len(roles), 1)
-        mock_client.get.assert_called_with("/api/usuarios/roles/")
+        mock_client.get.assert_called_with("/api3/usuarios/roles/")
 
         mock_client.post.return_value = {"id_usuario": 10}
         services.actualizar_roles_usuario(10, ["Administrador del sistema"])
-        mock_client.post.assert_called_with("/api/usuarios/10/roles/", json={"roles": ["Administrador del sistema"]})
+        mock_client.post.assert_called_with("/api3/usuarios/10/roles/", json={"roles": ["Administrador del sistema"]})
 
         mock_client.delete.return_value = {"mensaje": "Rol retirado"}
         services.retirar_rol_usuario(10, 2)
-        mock_client.delete.assert_called_with("/api/usuarios/10/roles/2/")
+        mock_client.delete.assert_called_with("/api3/usuarios/10/roles/2/")
 
         mock_client.post.return_value = {"mensaje": "Permiso asignado"}
         services.asignar_permiso_rol(1, codigo="REPORTES_CONSULTAR")
-        mock_client.post.assert_called_with("/api/usuarios/roles/1/permisos/", json={"codigo": "REPORTES_CONSULTAR"})
+        mock_client.post.assert_called_with("/api3/usuarios/roles/1/permisos/", json={"codigo": "REPORTES_CONSULTAR"})
 
         mock_client.delete.return_value = {"mensaje": "Permiso retirado"}
         services.retirar_permiso_rol(1, 5)
-        mock_client.delete.assert_called_with("/api/usuarios/roles/1/permisos/5/")
+        mock_client.delete.assert_called_with("/api3/usuarios/roles/1/permisos/5/")
 
     @patch("siget_desktop.api.services.api_client")
     def test_servicios_activos(self, mock_client: MagicMock):
         mock_client.post.return_value = {"id_activo": 5, "codigo_inventario": "ACT-000005"}
         res = services.crear_activo({"numero_serie": "SN123", "id_modelo": 1, "id_ubicacion": 1})
         self.assertEqual(res["codigo_inventario"], "ACT-000005")
-        mock_client.post.assert_called_with("/api/activos/", json={"numero_serie": "SN123", "id_modelo": 1, "id_ubicacion": 1})
+        mock_client.post.assert_called_with("/api1/activos/", json={"numero_serie": "SN123", "id_modelo": 1, "id_ubicacion": 1})
 
         mock_client.get.return_value = {"id_activo": 5}
         services.obtener_activo(5)
-        mock_client.get.assert_called_with("/api/activos/5/")
+        mock_client.get.assert_called_with("/api1/activos/5/")
 
         mock_client.patch.return_value = {"id_activo": 5}
         services.actualizar_activo(5, {"valor_adquisicion": 500000}, parcial=True)
-        mock_client.patch.assert_called_with("/api/activos/5/", json={"valor_adquisicion": 500000})
+        mock_client.patch.assert_called_with("/api1/activos/5/", json={"valor_adquisicion": 500000})
 
         mock_client.get.return_value = []
         services.listar_marcas_activos()
-        mock_client.get.assert_called_with("/api/activos/marcas/")
+        mock_client.get.assert_called_with("/api1/activos/marcas/")
         services.listar_modelos_activos()
-        mock_client.get.assert_called_with("/api/activos/modelos/")
+        mock_client.get.assert_called_with("/api1/activos/modelos/")
         services.listar_ubicaciones_activos()
-        mock_client.get.assert_called_with("/api/activos/ubicaciones/")
+        mock_client.get.assert_called_with("/api1/activos/ubicaciones/")
         services.listar_estados_activos()
-        mock_client.get.assert_called_with("/api/activos/estados/")
+        mock_client.get.assert_called_with("/api1/activos/estados/")
 
     @patch("siget_desktop.api.services.api_client")
     def test_servicios_solicitudes_y_asignaciones(self, mock_client: MagicMock):
         mock_client.get.return_value = {"id_solicitud": 3}
         services.obtener_solicitud(3)
-        mock_client.get.assert_called_with("/api/solicitudes-asignacion/3/")
+        mock_client.get.assert_called_with("/api1/solicitudes-asignacion/3/")
 
         mock_client.post.return_value = {"id_solicitud": 3, "estado": "Aprobada"}
         services.aprobar_solicitud(3)
-        mock_client.post.assert_called_with("/api/solicitudes-asignacion/3/aprobar/")
+        mock_client.post.assert_called_with("/api1/solicitudes-asignacion/3/aprobar/")
 
         mock_client.post.return_value = {"id_solicitud": 3, "estado": "Rechazada"}
         services.rechazar_solicitud(3, "Falta justificación")
-        mock_client.post.assert_called_with("/api/solicitudes-asignacion/3/rechazar/", json={"motivo_rechazo": "Falta justificación"})
+        mock_client.post.assert_called_with("/api1/solicitudes-asignacion/3/rechazar/", json={"motivo_rechazo": "Falta justificación"})
 
         mock_client.post.return_value = {"id_asignacion": 1}
         services.registrar_entrega_solicitud(3, id_activo=12, fecha_devolucion_prevista="2026-12-31")
-        mock_client.post.assert_called_with("/api/solicitudes-asignacion/3/entregar/", json={
+        mock_client.post.assert_called_with("/api1/solicitudes-asignacion/3/entregar/", json={
             "id_activo": 12, "fecha_devolucion_prevista": "2026-12-31",
         })
 
         mock_client.get.return_value = {"id_asignacion": 1}
         services.obtener_asignacion(1)
-        mock_client.get.assert_called_with("/api/asignaciones/1/")
+        mock_client.get.assert_called_with("/api1/asignaciones/1/")
 
         mock_client.post.return_value = {"id_asignacion": 1, "id_ticket_asociado": None}
         services.registrar_devolucion_asignacion(1, condicion_fisica="Buen estado", motivo_devolucion="Fin contrato")
-        mock_client.post.assert_called_with("/api/asignaciones/1/devolucion/", json={
+        mock_client.post.assert_called_with("/api1/asignaciones/1/devolucion/", json={
             "condicion_fisica": "Buen estado",
             "motivo_devolucion": "Fin contrato",
         })
@@ -145,15 +145,15 @@ class ServicesTests(unittest.TestCase):
     def test_servicios_tickets(self, mock_client: MagicMock):
         mock_client.get.return_value = {"id_ticket": 8}
         services.obtener_ticket(8)
-        mock_client.get.assert_called_with("/api/tickets/8/")
+        mock_client.get.assert_called_with("/api2/tickets/8/")
 
         mock_client.get.return_value = []
         services.listar_prioridades_tickets()
-        mock_client.get.assert_called_with("/api/tickets/prioridades/")
+        mock_client.get.assert_called_with("/api2/tickets/prioridades/")
         services.listar_estados_tickets()
-        mock_client.get.assert_called_with("/api/tickets/estados/")
+        mock_client.get.assert_called_with("/api2/tickets/estados/")
         services.listar_sla_tickets()
-        mock_client.get.assert_called_with("/api/tickets/sla/")
+        mock_client.get.assert_called_with("/api2/tickets/sla/")
 
 
 class DialogsTests(unittest.TestCase):

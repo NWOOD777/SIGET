@@ -10,14 +10,14 @@ MAX_ETIQUETAS_LOTE = 50
 
 
 def obtener_estado_qr(id_activo: int) -> dict[str, Any]:
-    resultado = api_client.get(f"/api/activos/{id_activo}/qr/")
+    resultado = api_client.get(f"/api1/activos/{id_activo}/qr/")
     if not isinstance(resultado, dict) or resultado.get("id_activo") != id_activo or type(resultado.get("generado")) is not bool:
         raise ServerApiError("El servidor devolvió un estado QR inválido.")
     return resultado
 
 
 def generar_etiqueta_qr(id_activo: int, *, reimprimir: bool = False) -> dict[str, Any]:
-    resultado = api_client.request("POST", f"/api/activos/{id_activo}/qr/", json={"reimprimir": reimprimir}, timeout=max(api_client.timeout, 130))
+    resultado = api_client.request("POST", f"/api1/activos/{id_activo}/qr/", json={"reimprimir": reimprimir}, timeout=max(api_client.timeout, 130))
     if (
         not isinstance(resultado, dict)
         or resultado.get("id_activo") != id_activo

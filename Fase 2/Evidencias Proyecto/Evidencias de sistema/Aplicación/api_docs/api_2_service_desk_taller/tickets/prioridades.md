@@ -1,6 +1,6 @@
 # Consultar prioridades de tickets
 
-Ruta: `/api/tickets/prioridades/`
+Ruta: `/api2/tickets/prioridades/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

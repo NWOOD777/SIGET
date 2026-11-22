@@ -1,6 +1,6 @@
 # Consultar usuarios
 
-Ruta: `/api/usuarios/`
+Ruta: `/api3/usuarios/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

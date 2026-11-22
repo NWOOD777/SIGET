@@ -167,17 +167,17 @@ class TomarTicketTests(PostgreSQLTestBase):
         self.assertEqual(response.status_code, 200, response.data)
 
     def test_consulta_tecnica_incluye_ticket_disponible_sin_ampliar_acceso(self):
-        r = self.cliente(self.tecnico).get("/api/tickets/?estado=Abierto")
+        r = self.cliente(self.tecnico).get("/api2/tickets/?estado=Abierto")
         self.assertEqual(r.status_code, 200, r.data)
         self.assertIn(self.ticket.pk, [t["id_ticket"] for t in r.data])
-        detalle = self.cliente(self.tecnico).get(f"/api/tickets/{self.ticket.pk}/")
+        detalle = self.cliente(self.tecnico).get(f"/api2/tickets/{self.ticket.pk}/")
         self.assertEqual(detalle.status_code, 200)
         self.assertIsNone(detalle.data["id_tecnico_asignado"])
-        self.assertEqual(self.cliente(self.otro).get(f"/api/tickets/{self.ticket.pk}/").status_code, 403)
+        self.assertEqual(self.cliente(self.otro).get(f"/api2/tickets/{self.ticket.pk}/").status_code, 403)
 
     def test_administrador_conserva_reasignacion_despues_de_tomar(self):
         self.assertEqual(self.tomar().status_code, 200)
-        r = self.cliente(self.admin).post(f"/api/tickets/{self.ticket.pk}/asignar/", {
+        r = self.cliente(self.admin).post(f"/api2/tickets/{self.ticket.pk}/asignar/", {
             "id_tecnico_asignado": self.segundo.pk, "motivo": "Cambio de turno"}, format="json")
         self.assertEqual(r.status_code, 200, r.data)
         self.ticket.refresh_from_db()

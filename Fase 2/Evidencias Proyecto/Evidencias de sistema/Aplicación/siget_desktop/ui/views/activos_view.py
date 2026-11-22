@@ -1,6 +1,6 @@
 """
 Vista de Gestión y Consulta de Activos TI en PySide6.
-Demuestra la comunicación real con el endpoint protegido GET /api/activos/ de Django,
+Demuestra la comunicación real con el endpoint protegido GET /api1/activos/ de Django,
 gestiona el alta de nuevos equipos (POST) y la consulta/modificación de detalle (GET/PATCH)
 respetando los controles RBAC para Administrador y Técnico.
 """

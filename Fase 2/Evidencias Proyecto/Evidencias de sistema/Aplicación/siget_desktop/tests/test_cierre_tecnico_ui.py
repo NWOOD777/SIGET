@@ -330,7 +330,7 @@ class CierreTecnicoUITests(unittest.TestCase):
                 QTest.qWait(10)
             self.assertTrue(d._closed)
             http.assert_called_once_with(
-                "/api/ordenes-trabajo/1/completar/", json={"resultado": "NO_REPARABLE", "informe_descarte": "Placa irreparable"}
+                "/api2/ordenes-trabajo/1/completar/", json={"resultado": "NO_REPARABLE", "informe_descarte": "Placa irreparable"}
             )
 
     def test_servicio_usa_bearer_sin_campos_sensibles(self):

@@ -33,7 +33,7 @@ class EvaluarEquipoDevueltoTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/asignaciones/200/devolucion/",
+            "/api1/asignaciones/200/devolucion/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"condicion_fisica": "Buen estado"},
@@ -83,7 +83,7 @@ class EvaluarEquipoDevueltoTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/asignaciones/200/devolucion/",
+            "/api1/asignaciones/200/devolucion/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={
@@ -142,7 +142,7 @@ class EvaluarEquipoDevueltoTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/asignaciones/200/devolucion/",
+            "/api1/asignaciones/200/devolucion/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={
@@ -198,7 +198,7 @@ class EvaluarEquipoDevueltoTests(AsignacionesTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "POST",
-            "/api/asignaciones/200/devolucion/",
+            "/api1/asignaciones/200/devolucion/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data={"condicion_fisica": "Destruido"},

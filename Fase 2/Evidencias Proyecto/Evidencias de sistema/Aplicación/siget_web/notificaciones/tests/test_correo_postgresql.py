@@ -64,7 +64,7 @@ class NotificacionesPostgreSQLTests(PostgreSQLTestBase):
 
     def test_aprobacion_api_guarda_aviso_y_despacha_despues_del_commit(self):
         s = self.solicitud()
-        r = self.cliente(self.admin).post(f"/api/solicitudes-asignacion/{s.pk}/aprobar/", {}, format="json")
+        r = self.cliente(self.admin).post(f"/api1/solicitudes-asignacion/{s.pk}/aprobar/", {}, format="json")
         self.assertEqual(r.status_code, 200)
         n = Notificacion.objects.get()
         self.assertEqual(n.estado_envio, "PENDIENTE")

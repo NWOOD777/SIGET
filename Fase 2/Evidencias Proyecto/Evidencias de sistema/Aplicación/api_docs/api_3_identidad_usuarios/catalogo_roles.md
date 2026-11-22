@@ -1,6 +1,6 @@
 # Consultar roles y sus permisos
 
-Ruta: `/api/usuarios/roles/`
+Ruta: `/api3/usuarios/roles/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

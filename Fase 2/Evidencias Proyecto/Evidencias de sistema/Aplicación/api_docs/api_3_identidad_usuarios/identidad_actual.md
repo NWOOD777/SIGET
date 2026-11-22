@@ -1,12 +1,12 @@
 # Consultar identidad y acceso propios
 
-Ruta: `/api/usuarios/me/`
+Ruta: `/api3/usuarios/me/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
 | `GET` | Cuenta SIGET activa; no exige rol administrativo. | `200`, identidad, roles y permisos efectivos. |
 
-`GET /api/usuarios/me/`
+`GET /api3/usuarios/me/`
 
 Permite a la aplicación de escritorio y a la plataforma Web obtener los datos consolidados del usuario autenticado sin requerir permisos administrativos ni exponer datos confidenciales de terceros.
 

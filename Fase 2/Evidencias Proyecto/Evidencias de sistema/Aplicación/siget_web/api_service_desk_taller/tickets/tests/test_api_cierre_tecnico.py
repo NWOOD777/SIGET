@@ -37,7 +37,7 @@ class CierreTecnicoAPITests(ConsolidacionOTFixture):
         )
 
     def test_ruta_y_solo_post(self):
-        self.assertEqual(self.url, f"/api/ordenes-trabajo/{self.orden.pk}/completar/")
+        self.assertEqual(self.url, f"/api2/ordenes-trabajo/{self.orden.pk}/completar/")
         self.assertEqual(resolve(self.url).url_name, "completar-orden-trabajo")
         self.assertEqual(self.cliente(self.segundo).get(self.url).status_code, 405)
 
@@ -140,8 +140,8 @@ class CierreTecnicoAPITests(ConsolidacionOTFixture):
 
     def test_ot_inexistente_y_id_invalido(self):
         cliente = self.cliente(self.segundo)
-        self.assertEqual(cliente.post("/api/ordenes-trabajo/2147483647/completar/", self.datos, format="json").status_code, 404)
-        self.assertEqual(cliente.post("/api/ordenes-trabajo/0/completar/", self.datos, format="json").status_code, 400)
+        self.assertEqual(cliente.post("/api2/ordenes-trabajo/2147483647/completar/", self.datos, format="json").status_code, 404)
+        self.assertEqual(cliente.post("/api2/ordenes-trabajo/0/completar/", self.datos, format="json").status_code, 400)
 
     def test_ot_pausada(self):
         pausar_orden_trabajo(self.orden.pk, self.tecnico, "Esperando")

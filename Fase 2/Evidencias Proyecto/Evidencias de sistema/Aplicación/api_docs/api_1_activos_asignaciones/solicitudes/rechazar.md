@@ -1,6 +1,6 @@
 # Rechazar una solicitud
 
-Ruta: `/api/solicitudes-asignacion/{id}/rechazar/`
+Ruta: `/api1/solicitudes-asignacion/{id}/rechazar/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

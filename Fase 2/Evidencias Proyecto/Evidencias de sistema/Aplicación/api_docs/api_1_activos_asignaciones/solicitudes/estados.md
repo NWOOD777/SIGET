@@ -1,6 +1,6 @@
 # Consultar estados de solicitud
 
-Ruta: `/api/solicitudes-asignacion/estados/`
+Ruta: `/api1/solicitudes-asignacion/estados/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

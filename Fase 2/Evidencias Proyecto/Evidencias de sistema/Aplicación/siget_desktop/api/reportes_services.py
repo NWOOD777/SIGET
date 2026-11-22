@@ -28,7 +28,7 @@ def obtener_dashboard_reportes(
         parametros["id_categoria"] = str(id_categoria)
 
     resultado = api_client.get(
-        "/api/reportes/dashboard/",
+        "/api2/reportes/dashboard/",
         params=parametros,
     )
 

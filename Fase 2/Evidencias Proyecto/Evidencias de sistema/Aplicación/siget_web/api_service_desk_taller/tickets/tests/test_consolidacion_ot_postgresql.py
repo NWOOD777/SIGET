@@ -301,7 +301,7 @@ class CaracterizacionIntegracionOTTests(ConsolidacionOTFixture):
 class ContratosHTTPOTTests(ConsolidacionOTFixture):
     def post(self, sufijo="", datos=None):
         return self.cliente(self.tecnico).post(
-            "/api/ordenes-trabajo/" + sufijo, datos or {}, format="json"
+            "/api2/ordenes-trabajo/" + sufijo, datos or {}, format="json"
         )
 
     def test_creacion_campos_ausentes_vacios_e_identificadores_invalidos(self):
@@ -366,7 +366,7 @@ class ContratosHTTPOTTests(ConsolidacionOTFixture):
         pk = 999999
         self.assertFalse(OrdenTrabajo.objects.filter(pk=pk).exists())
         self.assertEqual(self.cliente(self.tecnico).get(
-            f"/api/ordenes-trabajo/{pk}/historial/"
+            f"/api2/ordenes-trabajo/{pk}/historial/"
         ).status_code, 404)
         for accion, datos in (
             ("iniciar-reparacion", {}), ("reanudar", {}),
@@ -388,11 +388,11 @@ class ContratosHTTPOTTests(ConsolidacionOTFixture):
         self.assertEqual(set(respuesta.data), campos)
         pk = respuesta.data["id_orden"]
         cliente = self.cliente(self.tecnico)
-        listado = cliente.get("/api/ordenes-trabajo/")
+        listado = cliente.get("/api2/ordenes-trabajo/")
         self.assertEqual(listado.status_code, 200)
         self.assertIsInstance(listado.data, list)
         self.assertEqual(set(listado.data[0]), campos)
-        tecnicos = cliente.get("/api/ordenes-trabajo/tecnicos-disponibles/")
+        tecnicos = cliente.get("/api2/ordenes-trabajo/tecnicos-disponibles/")
         self.assertEqual(tecnicos.status_code, 200)
         self.assertEqual(set(tecnicos.data[0]), {"id_usuario", "nombre", "correo"})
         for accion, datos in (
@@ -403,11 +403,11 @@ class ContratosHTTPOTTests(ConsolidacionOTFixture):
             resultado = self.post(f"{pk}/{accion}/", datos)
             self.assertEqual(resultado.status_code, 200, resultado.data)
             self.assertEqual(set(resultado.data), campos)
-        historial = cliente.get(f"/api/ordenes-trabajo/{pk}/historial/")
+        historial = cliente.get(f"/api2/ordenes-trabajo/{pk}/historial/")
         self.assertEqual(historial.status_code, 200)
         self.assertEqual(set(historial.data[0]), {"id_auditoria", "fecha", "accion", "usuario", "detalles"})
         for usuario in (self.admin, self.solicitante):
-            self.assertEqual(self.cliente(usuario).get("/api/ordenes-trabajo/").status_code, 403)
+            self.assertEqual(self.cliente(usuario).get("/api2/ordenes-trabajo/").status_code, 403)
 
     def test_esperado_entradas_mal_tipadas_siempre_400_sin_efectos(self):
         orden = self.crear_ot()
@@ -434,13 +434,13 @@ class ContratosHTTPOTTests(ConsolidacionOTFixture):
         for identificador in ("-1", "abc", "²", "١", "True"):
             for accion in ("historial", "iniciar-reparacion", "pausar", "reasignar", "reanudar"):
                 with self.subTest(identificador=identificador, accion=accion):
-                    ruta = f"/api/ordenes-trabajo/{identificador}/{accion}/"
+                    ruta = f"/api2/ordenes-trabajo/{identificador}/{accion}/"
                     respuesta = cliente.get(ruta) if accion == "historial" else cliente.post(ruta, {}, format="json")
                     self.assertEqual(respuesta.status_code, 404)
         for identificador in (0, 2147483648, 10**100):
             for accion in ("historial", "iniciar-reparacion", "pausar", "reasignar", "reanudar"):
                 with self.subTest(identificador=identificador, accion=accion):
-                    ruta = f"/api/ordenes-trabajo/{identificador}/{accion}/"
+                    ruta = f"/api2/ordenes-trabajo/{identificador}/{accion}/"
                     respuesta = cliente.get(ruta) if accion == "historial" else cliente.post(ruta, {}, format="json")
                     self.assertEqual(respuesta.status_code, 400)
                     self.assertIn("id_orden", respuesta.data)
@@ -454,7 +454,7 @@ class ContratosHTTPOTTests(ConsolidacionOTFixture):
             for cuerpo in (None, [], [1], "texto", 7, True):
                 with self.subTest(sufijo=sufijo, cuerpo=cuerpo):
                     respuesta = self.cliente(self.tecnico).post(
-                        "/api/ordenes-trabajo/" + sufijo,
+                        "/api2/ordenes-trabajo/" + sufijo,
                         data=json.dumps(cuerpo), content_type="application/json",
                     )
                     self.assertEqual(respuesta.status_code, 400)
@@ -470,6 +470,6 @@ class ContratosHTTPOTTests(ConsolidacionOTFixture):
         self.assertEqual(respuesta.data["diagnostico"], "Falla")
         pk = respuesta.data["id_orden"]
         cliente = self.cliente(self.tecnico)
-        self.assertEqual(cliente.post(f"/api/ordenes-trabajo/{pk}/iniciar-reparacion/").status_code, 200)
+        self.assertEqual(cliente.post(f"/api2/ordenes-trabajo/{pk}/iniciar-reparacion/").status_code, 200)
         self.assertEqual(self.post(f"{pk}/pausar/", {"justificacion": "Espera"}).status_code, 200)
-        self.assertEqual(cliente.post(f"/api/ordenes-trabajo/{pk}/reanudar/").status_code, 200)
+        self.assertEqual(cliente.post(f"/api2/ordenes-trabajo/{pk}/reanudar/").status_code, 200)

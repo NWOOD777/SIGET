@@ -2,16 +2,16 @@
 
 Rutas:
 
-- `/api/activos/categorias/`
-- `/api/activos/categorias/{id}/`
+- `/api1/activos/categorias/`
+- `/api1/activos/categorias/{id}/`
 
 | Método | Ruta | Acceso | Respuesta correcta |
 |---|---|---|---|
-| `GET` | `/api/activos/categorias/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, lista del catálogo (admite filtro opcional `?search=`). |
-| `POST` | `/api/activos/categorias/` | Exclusivo `Administrador del sistema` activo. | `201`, categoría creada y auditada. |
-| `GET` | `/api/activos/categorias/{id}/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, detalle del registro. |
-| `PUT` / `PATCH` | `/api/activos/categorias/{id}/` | Exclusivo `Administrador del sistema` activo. | `200`, categoría actualizada y auditada. |
-| `DELETE` | `/api/activos/categorias/{id}/` | Exclusivo `Administrador del sistema` activo. | `204` si no tiene referencias; `409` si está asociada a modelos o solicitudes de asignación. |
+| `GET` | `/api1/activos/categorias/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, lista del catálogo (admite filtro opcional `?search=`). |
+| `POST` | `/api1/activos/categorias/` | Exclusivo `Administrador del sistema` activo. | `201`, categoría creada y auditada. |
+| `GET` | `/api1/activos/categorias/{id}/` | Administrador, Técnico o cuenta con permiso `CATALOGO_CONSULTAR`. | `200`, detalle del registro. |
+| `PUT` / `PATCH` | `/api1/activos/categorias/{id}/` | Exclusivo `Administrador del sistema` activo. | `200`, categoría actualizada y auditada. |
+| `DELETE` | `/api1/activos/categorias/{id}/` | Exclusivo `Administrador del sistema` activo. | `204` si no tiene referencias; `409` si está asociada a modelos o solicitudes de asignación. |
 
 ## Campos
 

@@ -19,7 +19,7 @@ class HistorialActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/historial/",
+            "/api1/activos/historial/",
             usuario_id=usuario_id,
             data={"search": search} if search is not None else {},
         )
@@ -83,7 +83,7 @@ class HistorialActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/historial/",
+            "/api1/activos/historial/",
             usuario_id=1,
             data={"search": "NO-EXISTE"},
         )
@@ -110,7 +110,7 @@ class HistorialActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/historial/",
+            "/api1/activos/historial/",
             usuario_id=2,
             data={"search": "ACT-0010"},
         )
@@ -174,7 +174,7 @@ class HistorialActivoTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/historial/",
+            "/api1/activos/historial/",
             usuario_id=1,
             data={"search": "ACT-0010"},
         )

@@ -104,17 +104,17 @@ class PostgreSQLTestBase(TransactionTestCase):
     def preparar_entrega(self):
         activo = self.activo()
         r = self.cliente(self.solicitante).post(
-            "/api/solicitudes-asignacion/", {"id_categoria": self.categoria.pk, "motivo": "Actividades de prueba"}, format="json"
+            "/api1/solicitudes-asignacion/", {"id_categoria": self.categoria.pk, "motivo": "Actividades de prueba"}, format="json"
         )
         self.assertEqual(r.status_code, 201, r.data)
         sid = r.data["id_solicitud"]
-        r = self.cliente(self.admin).post(f"/api/solicitudes-asignacion/{sid}/aprobar/", {}, format="json")
+        r = self.cliente(self.admin).post(f"/api1/solicitudes-asignacion/{sid}/aprobar/", {}, format="json")
         self.assertEqual(r.status_code, 200, r.data)
         return activo, sid
 
     def entregar(self):
         activo, sid = self.preparar_entrega()
-        r = self.cliente(self.tecnico).post(f"/api/solicitudes-asignacion/{sid}/entregar/", {"id_activo": activo.pk}, format="json")
+        r = self.cliente(self.tecnico).post(f"/api1/solicitudes-asignacion/{sid}/entregar/", {"id_activo": activo.pk}, format="json")
         self.assertEqual(r.status_code, 201, r.data)
         return activo, r.data["id_asignacion"]
 
@@ -175,11 +175,11 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
                 self.assertIn(fragmento, checks["ck_cierre_tecnico_contenido"])
         self.assertEqual(Rol.objects.count(), 3)
         self.assertTrue(Permiso.objects.exists())
-        self.assertEqual(self.cliente(self.solicitante).get("/api/tickets/sla/").status_code, 200)
+        self.assertEqual(self.cliente(self.solicitante).get("/api2/tickets/sla/").status_code, 200)
 
     def test_ciclo_asignacion_devolucion_persistido(self):
         activo, aid = self.entregar()
-        r = self.cliente(self.tecnico).post(f"/api/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Buen estado"}, format="json")
+        r = self.cliente(self.tecnico).post(f"/api1/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Buen estado"}, format="json")
         self.assertEqual(r.status_code, 201, r.data)
         activo.refresh_from_db()
         self.assertEqual(activo.id_estado_activo.nombre, "Disponible")
@@ -190,7 +190,7 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
     def test_solicitud_sin_stock_y_categoria_invalida(self):
         c = self.cliente(self.solicitante)
         for categoria in [self.categoria.pk, 99999]:
-            r = c.post("/api/solicitudes-asignacion/", {"id_categoria": categoria, "motivo": "Sin stock"}, format="json")
+            r = c.post("/api1/solicitudes-asignacion/", {"id_categoria": categoria, "motivo": "Sin stock"}, format="json")
             self.assertEqual(r.status_code, 400)
         self.assertFalse(SolicitudAsignacion.objects.exists())
 
@@ -198,18 +198,18 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
         activo, sid = self.preparar_entrega()
         c = self.cliente(self.admin)
         self.assertEqual(
-            c.post("/api/solicitudes-asignacion/", {"id_categoria": self.categoria.pk, "motivo": "No autorizado"}, format="json").status_code, 403
+            c.post("/api1/solicitudes-asignacion/", {"id_categoria": self.categoria.pk, "motivo": "No autorizado"}, format="json").status_code, 403
         )
-        self.assertEqual(c.post(f"/api/solicitudes-asignacion/{sid}/entregar/", {"id_activo": activo.pk}, format="json").status_code, 403)
+        self.assertEqual(c.post(f"/api1/solicitudes-asignacion/{sid}/entregar/", {"id_activo": activo.pk}, format="json").status_code, 403)
         self.assertFalse(Asignacion.objects.exists())
 
     def test_admin_no_devuelve_y_solicitante_no_aprueba(self):
         activo, aid = self.entregar()
         self.assertEqual(
-            self.cliente(self.admin).post(f"/api/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Buen estado"}, format="json").status_code, 403
+            self.cliente(self.admin).post(f"/api1/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Buen estado"}, format="json").status_code, 403
         )
         sid = getattr(Asignacion.objects.get(pk=aid), "id_solicitud_id")
-        self.assertEqual(self.cliente(self.solicitante).post(f"/api/solicitudes-asignacion/{sid}/aprobar/", {}, format="json").status_code, 403)
+        self.assertEqual(self.cliente(self.solicitante).post(f"/api1/solicitudes-asignacion/{sid}/aprobar/", {}, format="json").status_code, 403)
 
     def test_entrega_directa_valida_y_datos_invalidos(self):
         activo, sid = self.preparar_entrega()
@@ -221,13 +221,13 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
             [],
             {"id_solicitud": -1, "id_activo": activo.pk},
         ]:
-            self.assertEqual(c.post("/api/asignaciones/", payload, format="json").status_code, 400)
-        r = c.post("/api/asignaciones/", {"id_solicitud": sid, "id_activo": activo.pk}, format="json")
+            self.assertEqual(c.post("/api1/asignaciones/", payload, format="json").status_code, 400)
+        r = c.post("/api1/asignaciones/", {"id_solicitud": sid, "id_activo": activo.pk}, format="json")
         self.assertEqual(r.status_code, 201, r.data)
 
     def test_fecha_de_entrega_incoherente_rechazada_sin_escrituras(self):
         activo, sid = self.preparar_entrega()
-        for path in ["/api/asignaciones/", f"/api/solicitudes-asignacion/{sid}/entregar/"]:
+        for path in ["/api1/asignaciones/", f"/api1/solicitudes-asignacion/{sid}/entregar/"]:
             r = self.cliente(self.tecnico).post(
                 path, {"id_solicitud": sid, "id_activo": activo.pk, "fecha_devolucion_prevista": "2000-01-01T12:00:00Z"}, format="json"
             )
@@ -248,7 +248,7 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
     def test_devolucion_reutiliza_ticket_previo(self):
         activo, aid = self.entregar()
         t = crear_ticket(self.solicitante, "Falla previa", "No enciende", id_activo=activo.pk)
-        r = self.cliente(self.tecnico).post(f"/api/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Con falla técnica"}, format="json")
+        r = self.cliente(self.tecnico).post(f"/api1/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Con falla técnica"}, format="json")
         self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual(Ticket.objects.count(), 1)
         self.assertIn(t.codigo_ticket, BitacoraAuditoria.objects.get(accion="DEVOLUCION_REGISTRADA").detalle_evento)
@@ -257,7 +257,7 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
         activo, aid = self.entregar()
         ajeno = crear_ticket(self.otro, "Ajeno", "Otro usuario")
         c = self.cliente(self.tecnico)
-        r = c.post(f"/api/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Con falla técnica", "id_ticket_asociado": ajeno.pk}, format="json")
+        r = c.post(f"/api1/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Con falla técnica", "id_ticket_asociado": ajeno.pk}, format="json")
         self.assertEqual(r.status_code, 400, r.data)
         self.assertFalse(DevolucionActivo.objects.exists())
         self.assertIsNone(Asignacion.objects.get(pk=aid).fecha_finalizacion)
@@ -266,14 +266,14 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
         cerrado = crear_ticket(self.solicitante, "Cerrado", "Anterior", id_activo=activo.pk)
         cerrado.id_estado_ticket = EstadoTicket.objects.get(nombre="Cerrado")
         cerrado.save()
-        r = c.post(f"/api/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Con falla técnica", "id_ticket_asociado": cerrado.pk}, format="json")
+        r = c.post(f"/api1/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Con falla técnica", "id_ticket_asociado": cerrado.pk}, format="json")
         self.assertEqual(r.status_code, 400, r.data)
         self.assertFalse(DevolucionActivo.objects.exists())
 
     def test_devolucion_con_dano_crea_ticket_y_conserva_observacion(self):
         activo, aid = self.entregar()
         r = self.cliente(self.tecnico).post(
-            f"/api/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Con daño físico", "observaciones": "Pantalla dañada"}, format="json"
+            f"/api1/asignaciones/{aid}/devolucion/", {"condicion_fisica": "Con daño físico", "observaciones": "Pantalla dañada"}, format="json"
         )
         self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual(getattr(Ticket.objects.get(), "id_activo_id"), activo.pk)
@@ -284,21 +284,21 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
     def test_csrf_token_ausente_invalido_origen_ajeno_y_valido(self):
         c = self.cliente(self.solicitante, csrf=True)
         payload = {"asunto": "Incidente", "descripcion": "Descripción"}
-        self.assertEqual(c.post("/api/tickets/", payload).status_code, 403)
-        self.assertEqual(c.post("/api/tickets/", payload, HTTP_X_CSRFTOKEN="invalido").status_code, 403)
+        self.assertEqual(c.post("/api2/tickets/", payload).status_code, 403)
+        self.assertEqual(c.post("/api2/tickets/", payload, HTTP_X_CSRFTOKEN="invalido").status_code, 403)
         c.get("/")
         token = c.cookies["csrftoken"].value
-        self.assertEqual(c.post("/api/tickets/", payload, HTTP_X_CSRFTOKEN=token, HTTP_ORIGIN="https://example.invalid").status_code, 403)
-        self.assertEqual(c.post("/api/tickets/", payload, HTTP_X_CSRFTOKEN=token).status_code, 201)
+        self.assertEqual(c.post("/api2/tickets/", payload, HTTP_X_CSRFTOKEN=token, HTTP_ORIGIN="https://example.invalid").status_code, 403)
+        self.assertEqual(c.post("/api2/tickets/", payload, HTTP_X_CSRFTOKEN=token).status_code, 201)
 
     def test_aislamiento_y_anonimos(self):
         activo, aid = self.entregar()
         sid = getattr(Asignacion.objects.get(pk=aid), "id_solicitud_id")
         t = crear_ticket(self.solicitante, "Privado", "Incidente")
         c = self.cliente(self.otro)
-        for path in [f"/api/asignaciones/{aid}/", f"/api/solicitudes-asignacion/{sid}/", f"/api/tickets/{t.pk}/"]:
+        for path in [f"/api1/asignaciones/{aid}/", f"/api1/solicitudes-asignacion/{sid}/", f"/api2/tickets/{t.pk}/"]:
             self.assertEqual(c.get(path).status_code, 403)
-        for path in ["/api/asignaciones/", "/api/tickets/", "/api/solicitudes-asignacion/"]:
+        for path in ["/api1/asignaciones/", "/api2/tickets/", "/api1/solicitudes-asignacion/"]:
             self.assertEqual(c.get(path, {"usuario": self.solicitante.pk}).data, [])
             self.assertEqual(self.cliente().get(path).status_code, 403)
 
@@ -315,17 +315,17 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
         a, _ = self.entregar()
         c = self.cliente(self.solicitante)
         for asunto in ["Pantalla", "VPN"]:
-            self.assertEqual(c.post("/api/tickets/", {"asunto": asunto, "descripcion": asunto, "id_activo": a.pk}, format="json").status_code, 201)
-        self.assertEqual(c.post("/api/tickets/", {"asunto": "VPN", "descripcion": "Repetido", "id_activo": a.pk}, format="json").status_code, 400)
+            self.assertEqual(c.post("/api2/tickets/", {"asunto": asunto, "descripcion": asunto, "id_activo": a.pk}, format="json").status_code, 201)
+        self.assertEqual(c.post("/api2/tickets/", {"asunto": "VPN", "descripcion": "Repetido", "id_activo": a.pk}, format="json").status_code, 400)
 
     def test_activo_registro_edicion_y_auditoria(self):
         c = self.cliente(self.admin)
         payload = {"numero_serie": "NUEVO", "id_modelo": self.modelo.pk, "id_ubicacion": self.ubicacion.pk, "valor_adquisicion": 100}
-        r = c.post("/api/activos/", payload, format="json")
+        r = c.post("/api1/activos/", payload, format="json")
         self.assertEqual(r.status_code, 201, r.data)
         a = Activo.objects.get(pk=r.data["id_activo"])
         codigo = a.codigo_inventario
-        r = c.patch(f"/api/activos/{a.pk}/", {"codigo_inventario": "NO-CAMBIAR", "id_activo": 999, "numero_serie": "NUEVO-EDITADO"}, format="json")
+        r = c.patch(f"/api1/activos/{a.pk}/", {"codigo_inventario": "NO-CAMBIAR", "id_activo": 999, "numero_serie": "NUEVO-EDITADO"}, format="json")
         self.assertEqual(r.status_code, 200, r.data)
         a.refresh_from_db()
         self.assertEqual(a.codigo_inventario, codigo)
@@ -341,26 +341,26 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
             "fecha_compra": "2026-10-10",
             "fecha_garantia": "2026-10-09",
         }
-        self.assertEqual(c.post("/api/activos/", payload, format="json").status_code, 400)
+        self.assertEqual(c.post("/api1/activos/", payload, format="json").status_code, 400)
         a = self.activo()
         a.fecha_compra = timezone.localdate()
         a.save()
-        r = c.patch(f"/api/activos/{a.pk}/", {"fecha_garantia": "2000-01-01"}, format="json")
+        r = c.patch(f"/api1/activos/{a.pk}/", {"fecha_garantia": "2000-01-01"}, format="json")
         self.assertEqual(r.status_code, 400, r.data)
 
     def test_activo_duplicado_campos_obligatorios_y_rbac(self):
         a = self.activo()
         payload = {"numero_serie": a.numero_serie, "id_modelo": self.modelo.pk, "id_ubicacion": self.ubicacion.pk}
-        self.assertEqual(self.cliente(self.admin).post("/api/activos/", payload, format="json").status_code, 400)
-        self.assertEqual(self.cliente(self.admin).post("/api/activos/", {}, format="json").status_code, 400)
+        self.assertEqual(self.cliente(self.admin).post("/api1/activos/", payload, format="json").status_code, 400)
+        self.assertEqual(self.cliente(self.admin).post("/api1/activos/", {}, format="json").status_code, 400)
         for u in [self.tecnico, self.solicitante]:
-            self.assertEqual(self.cliente(u).post("/api/activos/", payload, format="json").status_code, 403)
-            self.assertEqual(self.cliente(u).patch(f"/api/activos/{a.pk}/", {"numero_serie": "HACK"}, format="json").status_code, 403)
+            self.assertEqual(self.cliente(u).post("/api1/activos/", payload, format="json").status_code, 403)
+            self.assertEqual(self.cliente(u).patch(f"/api1/activos/{a.pk}/", {"numero_serie": "HACK"}, format="json").status_code, 403)
 
     def test_activo_asignado_no_se_libera_mediante_patch(self):
         a, aid = self.entregar()
         r = self.cliente(self.admin).patch(
-            f"/api/activos/{a.pk}/", {"id_estado_activo": EstadoActivo.objects.get(nombre="Disponible").pk}, format="json"
+            f"/api1/activos/{a.pk}/", {"id_estado_activo": EstadoActivo.objects.get(nombre="Disponible").pk}, format="json"
         )
         self.assertEqual(r.status_code, 400, r.data)
         a.refresh_from_db()
@@ -374,10 +374,10 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
             {"search": a.codigo_inventario},
             {"tipo": self.categoria.nombre, "estado": "Disponible", "ubicacion": self.ubicacion.pk},
         ]:
-            r = c.get("/api/activos/", params)
+            r = c.get("/api1/activos/", params)
             self.assertEqual(r.status_code, 200)
             self.assertEqual([v["id_activo"] for v in r.data], [a.pk])
-        self.assertEqual(c.get("/api/activos/", {"search": "INEXISTENTE"}).data, [])
+        self.assertEqual(c.get("/api1/activos/", {"search": "INEXISTENTE"}).data, [])
 
     def test_aprovisionamiento_postgresql_y_rbac_con_frontera_auth0_simulada(self):
         payload = {"nombres": "Nuevo", "apellidos": "Usuario", "correo": "nuevo@example.invalid", "rut": "12.345.678-5", "rol": "Usuario solicitante"}
@@ -385,28 +385,28 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
             patch("api_identidad_usuarios.services.crear_usuario_auth0", return_value={"user_id": "auth0|nuevo"}) as externo,
             patch("api_identidad_usuarios.services.solicitar_recuperacion_acceso", return_value=True),
         ):
-            r = self.cliente(self.admin).post("/api/usuarios/aprovisionar/", payload, format="json")
+            r = self.cliente(self.admin).post("/api3/usuarios/aprovisionar/", payload, format="json")
             self.assertEqual(r.status_code, 201, r.data)
             nuevo = Usuario.objects.get(correo=payload["correo"])
             self.assertEqual(nuevo.identificador_externo, "auth0|nuevo")
             self.assertEqual(UsuarioRol.objects.get(usuario=nuevo).rol.nombre, payload["rol"])
-            self.assertEqual(self.cliente(self.admin).post("/api/usuarios/aprovisionar/", payload, format="json").status_code, 409)
+            self.assertEqual(self.cliente(self.admin).post("/api3/usuarios/aprovisionar/", payload, format="json").status_code, 409)
             externo.assert_called_once()
 
     def test_roles_permisos_efectivos_y_prohibicion_de_escalada(self):
         c = self.cliente(self.admin)
         rol = Rol.objects.get(nombre="Usuario solicitante")
         permiso = Permiso.objects.get(codigo="OT_GESTIONAR")
-        r = c.post(f"/api/usuarios/roles/{rol.pk}/permisos/", {"id_permiso": permiso.pk}, format="json")
+        r = c.post(f"/api3/usuarios/roles/{rol.pk}/permisos/", {"id_permiso": permiso.pk}, format="json")
         self.assertEqual(r.status_code, 201, r.data)
         self.assertTrue(RolPermiso.objects.filter(rol=rol, permiso=permiso).exists())
-        r = c.get(f"/api/usuarios/{self.solicitante.pk}/acceso/")
+        r = c.get(f"/api3/usuarios/{self.solicitante.pk}/acceso/")
         self.assertIn("OT_GESTIONAR", [p["codigo"] for p in r.data["permisos_efectivos"]])
-        self.assertEqual(c.delete(f"/api/usuarios/roles/{rol.pk}/permisos/{permiso.pk}/").status_code, 200)
+        self.assertEqual(c.delete(f"/api3/usuarios/roles/{rol.pk}/permisos/{permiso.pk}/").status_code, 200)
         self.assertTrue(Permiso.objects.filter(pk=permiso.pk).exists())
         self.assertEqual(
             self.cliente(self.tecnico)
-            .post(f"/api/usuarios/{self.tecnico.pk}/roles/", {"roles": ["Administrador del sistema"]}, format="json")
+            .post(f"/api3/usuarios/{self.tecnico.pk}/roles/", {"roles": ["Administrador del sistema"]}, format="json")
             .status_code,
             403,
         )
@@ -415,7 +415,7 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
         c = self.cliente(self.admin)
         rol = Rol.objects.get(nombre="Usuario solicitante")
         permiso = Permiso.objects.get(codigo="CATALOGO_CONSULTAR")
-        lista = f"/api/usuarios/roles/{rol.pk}/permisos/"
+        lista = f"/api3/usuarios/roles/{rol.pk}/permisos/"
         detalle = f"{lista}{permiso.pk}/"
         self.assertEqual(c.delete(lista).status_code, 405)
         self.assertEqual(c.post(detalle, {"id_permiso": permiso.pk}, format="json").status_code, 405)
@@ -426,13 +426,13 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
     def test_retiro_del_unico_rol_y_cambios_de_rol(self):
         c = self.cliente(self.admin)
         rol = Rol.objects.get(nombre="Usuario solicitante")
-        self.assertEqual(c.delete(f"/api/usuarios/{self.solicitante.pk}/roles/{rol.pk}/").status_code, 400)
-        r = c.post(f"/api/usuarios/{self.otro.pk}/roles/", {"roles": ["Técnico de soporte"]}, format="json")
+        self.assertEqual(c.delete(f"/api3/usuarios/{self.solicitante.pk}/roles/{rol.pk}/").status_code, 400)
+        r = c.post(f"/api3/usuarios/{self.otro.pk}/roles/", {"roles": ["Técnico de soporte"]}, format="json")
         self.assertEqual(r.status_code, 200, r.data)
         self.assertEqual(UsuarioRol.objects.get(usuario=self.otro).rol.nombre, "Técnico de soporte")
-        r = c.post(f"/api/usuarios/{self.otro.pk}/roles/", {"roles": ["Técnico de soporte", "Usuario solicitante"]}, format="json")
+        r = c.post(f"/api3/usuarios/{self.otro.pk}/roles/", {"roles": ["Técnico de soporte", "Usuario solicitante"]}, format="json")
         self.assertEqual(r.status_code, 200, r.data)
-        self.assertEqual(c.delete(f"/api/usuarios/{self.otro.pk}/roles/{rol.pk}/").status_code, 200)
+        self.assertEqual(c.delete(f"/api3/usuarios/{self.otro.pk}/roles/{rol.pk}/").status_code, 200)
         self.assertEqual(UsuarioRol.objects.get(usuario=self.otro).rol.nombre, "Técnico de soporte")
 
     def test_aprovisionamiento_revierte_sql_y_compensa_auth0(self):
@@ -448,7 +448,7 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
             patch("api_identidad_usuarios.services.registrar_auditoria", side_effect=DatabaseError("Fallo SQL inducido")),
             patch("api_identidad_usuarios.services.eliminar_usuario_auth0", return_value=True) as compensar,
         ):
-            r = self.cliente(self.admin).post("/api/usuarios/aprovisionar/", payload, format="json")
+            r = self.cliente(self.admin).post("/api3/usuarios/aprovisionar/", payload, format="json")
         self.assertEqual(r.status_code, 500)
         self.assertFalse(Usuario.objects.filter(correo=payload["correo"]).exists())
         compensar.assert_called_once_with("auth0|rollback")
@@ -466,14 +466,14 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
             patch("api_identidad_usuarios.services.registrar_auditoria", side_effect=DatabaseError("Fallo SQL inducido")),
             patch("api_identidad_usuarios.services.eliminar_usuario_auth0", side_effect=Exception("No disponible")),
         ):
-            r = self.cliente(self.admin).post("/api/usuarios/aprovisionar/", payload, format="json")
+            r = self.cliente(self.admin).post("/api3/usuarios/aprovisionar/", payload, format="json")
         self.assertEqual(r.status_code, 500)
         self.assertIn("No se pudo revertir", r.data["error"])
         self.assertFalse(Usuario.objects.filter(correo=payload["correo"]).exists())
 
     def test_cabecera_forwarded_no_corrompe_la_ip_de_auditoria(self):
         r = self.cliente(self.solicitante).post(
-            "/api/tickets/", {"asunto": "Falla", "descripcion": "Prueba"}, format="json", HTTP_X_FORWARDED_FOR="valor-invalido, otra-ip"
+            "/api2/tickets/", {"asunto": "Falla", "descripcion": "Prueba"}, format="json", HTTP_X_FORWARDED_FOR="valor-invalido, otra-ip"
         )
         self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual(BitacoraAuditoria.objects.get().direccion_ip, "127.0.0.1")
@@ -496,7 +496,7 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
             vincular_o_obtener_usuario({"sub": "auth0|otro", "email": self.solicitante.correo, "email_verified": True})
         self.solicitante.refresh_from_db()
         self.assertEqual(self.solicitante.identificador_externo, previo)
-        self.assertEqual(self.cliente(self.solicitante).get("/api/tickets/").status_code, 403)
+        self.assertEqual(self.cliente(self.solicitante).get("/api2/tickets/").status_code, 403)
 
     def test_web_acceso_recuperacion_y_cierre_de_sesion(self):
         anonimo = self.cliente()
@@ -571,7 +571,7 @@ class IntegracionPostgreSQLTests(PostgreSQLTestBase):
         a.save()
         c = self.cliente(self.admin)
         payload = {"numero_serie": "SERIE-10000", "id_modelo": self.modelo.pk, "id_ubicacion": self.ubicacion.pk}
-        r = c.post("/api/activos/", payload, format="json")
+        r = c.post("/api1/activos/", payload, format="json")
         self.assertEqual(r.status_code, 201, r.data)
         self.assertEqual(r.data["codigo_inventario"], "ACT-10000")
 
@@ -600,14 +600,14 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
         c = self.cliente(admin)
 
         # Verificar que todos los catálogos inician vacíos por API
-        self.assertEqual(c.get("/api/activos/categorias/").json(), [])
-        self.assertEqual(c.get("/api/activos/marcas/").json(), [])
-        self.assertEqual(c.get("/api/activos/ubicaciones/").json(), [])
-        self.assertEqual(c.get("/api/activos/modelos/").json(), [])
+        self.assertEqual(c.get("/api1/activos/categorias/").json(), [])
+        self.assertEqual(c.get("/api1/activos/marcas/").json(), [])
+        self.assertEqual(c.get("/api1/activos/ubicaciones/").json(), [])
+        self.assertEqual(c.get("/api1/activos/modelos/").json(), [])
 
         # 1. Crear categoría
         r_cat = c.post(
-            "/api/activos/categorias/",
+            "/api1/activos/categorias/",
             {"nombre": "  Notebook  Corporativo ", "descripcion": " Portátil institucional "},
             format="json",
         )
@@ -618,7 +618,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # 2. Crear marca
         r_marca = c.post(
-            "/api/activos/marcas/",
+            "/api1/activos/marcas/",
             {"nombre": "  Lenovo  "},
             format="json",
         )
@@ -628,7 +628,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # 3. Crear ubicación
         r_ubic = c.post(
-            "/api/activos/ubicaciones/",
+            "/api1/activos/ubicaciones/",
             {
                 "nombre_area": "  Bodega Central TI ",
                 "edificio": " Edificio Norte ",
@@ -642,7 +642,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # 4. Crear modelo
         r_mod = c.post(
-            "/api/activos/modelos/",
+            "/api1/activos/modelos/",
             {
                 "nombre": "  ThinkPad   T14 Gen 4 ",
                 "id_marca": id_marca,
@@ -658,7 +658,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # 5. Registrar primer activo en instalación limpia
         r_act = c.post(
-            "/api/activos/",
+            "/api1/activos/",
             {
                 "numero_serie": "SN-CLEAN-0001",
                 "id_modelo": id_mod,
@@ -671,8 +671,8 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
         self.assertEqual(r_act.data["codigo_inventario"], "ACT-0001")
         self.assertEqual(r_act.data["categoria"], "Notebook Corporativo")
 
-        # 6. Verificar eventos en la consulta general  (/api/auditoria/)
-        r_aud = c.get("/api/auditoria/?modulo=ACTIVOS")
+        # 6. Verificar eventos en la consulta general  (/api2/auditoria/)
+        r_aud = c.get("/api2/auditoria/?modulo=ACTIVOS")
         self.assertEqual(r_aud.status_code, 200)
         acciones = [ev["accion"] for ev in r_aud.data["results"]]
         for esperada in (
@@ -690,10 +690,10 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
         c_sol = self.cliente(self.solicitante)
 
         for ruta in (
-            "/api/activos/categorias/",
-            "/api/activos/marcas/",
-            "/api/activos/modelos/",
-            "/api/activos/ubicaciones/",
+            "/api1/activos/categorias/",
+            "/api1/activos/marcas/",
+            "/api1/activos/modelos/",
+            "/api1/activos/ubicaciones/",
         ):
             # GET permitido a Técnico y Solicitante (con CATALOGO_CONSULTAR)
             self.assertEqual(c_tec.get(ruta).status_code, 200)
@@ -707,10 +707,10 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # Detalle GET permitido, PUT/PATCH/DELETE denegados a no-administradores
         rutas_detalle = [
-            f"/api/activos/categorias/{self.categoria.pk}/",
-            f"/api/activos/marcas/{self.marca.pk}/",
-            f"/api/activos/modelos/{self.modelo.pk}/",
-            f"/api/activos/ubicaciones/{self.ubicacion.pk}/",
+            f"/api1/activos/categorias/{self.categoria.pk}/",
+            f"/api1/activos/marcas/{self.marca.pk}/",
+            f"/api1/activos/modelos/{self.modelo.pk}/",
+            f"/api1/activos/ubicaciones/{self.ubicacion.pk}/",
         ]
         for ruta_det in rutas_detalle:
             self.assertEqual(c_tec.get(ruta_det).status_code, 200)
@@ -724,7 +724,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
         self.admin.save()
         c_admin = self.cliente(self.admin)
         self.assertEqual(
-            c_admin.post("/api/activos/marcas/", {"nombre": "Acer"}, format="json").status_code,
+            c_admin.post("/api1/activos/marcas/", {"nombre": "Acer"}, format="json").status_code,
             403,
         )
 
@@ -756,7 +756,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
                         "id_categoria": self.categoria.pk,
                         campo: valor,
                     }
-                    respuesta = cliente.post("/api/activos/modelos/", datos, format="json")
+                    respuesta = cliente.post("/api1/activos/modelos/", datos, format="json")
                     self.assertEqual(respuesta.status_code, 400, respuesta.data)
                     self.assertIn(campo, respuesta.data)
         self.assertEqual(ModeloActivo.objects.count(), total)
@@ -767,22 +767,22 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # Duplicado equivalente por mayúsculas/espacios en categoría y marca
         self.assertEqual(
-            c.post("/api/activos/categorias/", {"nombre": "  NOTEBOOK "}, format="json").status_code,
+            c.post("/api1/activos/categorias/", {"nombre": "  NOTEBOOK "}, format="json").status_code,
             400,
         )
         self.assertEqual(
-            c.post("/api/activos/marcas/", {"nombre": "  dell "}, format="json").status_code,
+            c.post("/api1/activos/marcas/", {"nombre": "  dell "}, format="json").status_code,
             400,
         )
         # Rechazo de cadenas compuestas solo por espacios
         self.assertEqual(
-            c.post("/api/activos/marcas/", {"nombre": "    "}, format="json").status_code,
+            c.post("/api1/activos/marcas/", {"nombre": "    "}, format="json").status_code,
             400,
         )
 
         # En ubicaciones: permitir la misma área en edificios distintos
         r_ub_otro_edif = c.post(
-            "/api/activos/ubicaciones/",
+            "/api1/activos/ubicaciones/",
             {
                 "nombre_area": "Departamento TI",
                 "edificio": "Edificio Sur",
@@ -794,7 +794,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # Rechazar misma combinación funcional (área + edificio + piso) con distinta capitalización
         r_ub_dup = c.post(
-            "/api/activos/ubicaciones/",
+            "/api1/activos/ubicaciones/",
             {
                 "nombre_area": "  departamento   ti ",
                 "edificio": " edificio central ",
@@ -807,7 +807,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
         # En modelos: permitir mismo nombre en otra categoría o marca, pero rechazar misma (marca, categoría, nombre)
         otra_cat = CategoriaActivo.objects.create(nombre="Monitor")
         r_mod_otra_cat = c.post(
-            "/api/activos/modelos/",
+            "/api1/activos/modelos/",
             {
                 "nombre": "Modelo de prueba",
                 "id_marca": self.marca.pk,
@@ -818,7 +818,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
         self.assertEqual(r_mod_otra_cat.status_code, 201, r_mod_otra_cat.data)
 
         r_mod_dup = c.post(
-            "/api/activos/modelos/",
+            "/api1/activos/modelos/",
             {
                 "nombre": "  MODELO   DE PRUEBA ",
                 "id_marca": self.marca.pk,
@@ -830,7 +830,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # Al editar, excluir el propio registro de la comprobación de duplicados
         r_edit_cat = c.patch(
-            f"/api/activos/categorias/{self.categoria.pk}/",
+            f"/api1/activos/categorias/{self.categoria.pk}/",
             {"nombre": "Notebook", "descripcion": "Descripción actualizada"},
             format="json",
         )
@@ -885,7 +885,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # 1. Bloquear cambio estructural de marca o categoría en un modelo con activos asociados
         r_cambio_cat = c.patch(
-            f"/api/activos/modelos/{self.modelo.pk}/",
+            f"/api1/activos/modelos/{self.modelo.pk}/",
             {"id_categoria": otra_cat.pk},
             format="json",
         )
@@ -893,7 +893,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
         self.assertIn("id_categoria", r_cambio_cat.data)
 
         r_cambio_marca = c.patch(
-            f"/api/activos/modelos/{self.modelo.pk}/",
+            f"/api1/activos/modelos/{self.modelo.pk}/",
             {"id_marca": otra_marca.pk},
             format="json",
         )
@@ -902,7 +902,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # 2. Permitir corregir el nombre del modelo usado conservando marca y categoría
         r_renombrar = c.patch(
-            f"/api/activos/modelos/{self.modelo.pk}/",
+            f"/api1/activos/modelos/{self.modelo.pk}/",
             {"nombre": "Latitude 5520 Renovado"},
             format="json",
         )
@@ -911,19 +911,19 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         # 3. Bloquear eliminación de catálogos en uso (409 Conflict)
         self.assertEqual(
-            c.delete(f"/api/activos/categorias/{self.categoria.pk}/").status_code,
+            c.delete(f"/api1/activos/categorias/{self.categoria.pk}/").status_code,
             409,
         )
         self.assertEqual(
-            c.delete(f"/api/activos/marcas/{self.marca.pk}/").status_code,
+            c.delete(f"/api1/activos/marcas/{self.marca.pk}/").status_code,
             409,
         )
         self.assertEqual(
-            c.delete(f"/api/activos/modelos/{self.modelo.pk}/").status_code,
+            c.delete(f"/api1/activos/modelos/{self.modelo.pk}/").status_code,
             409,
         )
         self.assertEqual(
-            c.delete(f"/api/activos/ubicaciones/{self.ubicacion.pk}/").status_code,
+            c.delete(f"/api1/activos/ubicaciones/{self.ubicacion.pk}/").status_code,
             409,
         )
 
@@ -946,7 +946,7 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
         Activo.objects.filter(codigo_inventario="ACT-PROY-1").delete()
         modelo_temp.delete()
         self.assertEqual(
-            c.delete(f"/api/activos/categorias/{cat_solicitud.pk}/").status_code,
+            c.delete(f"/api1/activos/categorias/{cat_solicitud.pk}/").status_code,
             409,
         )
 
@@ -961,10 +961,10 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
             edificio="Anexo",
             piso="1",
         )
-        self.assertEqual(c.delete(f"/api/activos/modelos/{modelo_libre.pk}/").status_code, 204)
-        self.assertEqual(c.delete(f"/api/activos/marcas/{otra_marca.pk}/").status_code, 204)
-        self.assertEqual(c.delete(f"/api/activos/categorias/{otra_cat.pk}/").status_code, 204)
-        self.assertEqual(c.delete(f"/api/activos/ubicaciones/{ubic_libre.pk}/").status_code, 204)
+        self.assertEqual(c.delete(f"/api1/activos/modelos/{modelo_libre.pk}/").status_code, 204)
+        self.assertEqual(c.delete(f"/api1/activos/marcas/{otra_marca.pk}/").status_code, 204)
+        self.assertEqual(c.delete(f"/api1/activos/categorias/{otra_cat.pk}/").status_code, 204)
+        self.assertEqual(c.delete(f"/api1/activos/ubicaciones/{ubic_libre.pk}/").status_code, 204)
         self.assertTrue(Activo.objects.filter(pk=activo.pk).exists())
 
     def test_auditoria_atomica_revierte_alta_edicion_y_eliminacion_si_falla(self):
@@ -973,12 +973,12 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
 
         with patch("api_activos_asignaciones.activos.serializers.registrar_auditoria", side_effect=DatabaseError("Fallo auditoría")):
             with self.assertRaises(DatabaseError):
-                c.post("/api/activos/marcas/", {"nombre": "Asus"}, format="json")
+                c.post("/api1/activos/marcas/", {"nombre": "Asus"}, format="json")
             self.assertFalse(Marca.objects.filter(nombre="Asus").exists())
 
             with self.assertRaises(DatabaseError):
                 c.patch(
-                    f"/api/activos/marcas/{marca_libre.pk}/",
+                    f"/api1/activos/marcas/{marca_libre.pk}/",
                     {"nombre": "Dynabook"},
                     format="json",
                 )
@@ -986,5 +986,5 @@ class CatalogosActivosPostgreSQLTests(PostgreSQLTestBase):
             self.assertEqual(marca_libre.nombre, "Toshiba")
 
             with self.assertRaises(DatabaseError):
-                c.delete(f"/api/activos/marcas/{marca_libre.pk}/")
+                c.delete(f"/api1/activos/marcas/{marca_libre.pk}/")
             self.assertTrue(Marca.objects.filter(pk=marca_libre.pk).exists())

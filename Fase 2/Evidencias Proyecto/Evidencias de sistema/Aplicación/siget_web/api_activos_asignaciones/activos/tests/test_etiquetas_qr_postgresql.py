@@ -20,7 +20,7 @@ class EtiquetasQRPostgreSQLTests(PostgreSQLTestBase):
     def setUp(self):
         super().setUp()
         self.equipo = self.activo()
-        self.url = f"/api/activos/{self.equipo.pk}/qr/"
+        self.url = f"/api1/activos/{self.equipo.pk}/qr/"
         proveedor_patch = patch("api_activos_asignaciones.activos.qr_client.requests.post", return_value=respuesta_svg())
         self.proveedor = proveedor_patch.start()
         self.addCleanup(proveedor_patch.stop)
@@ -99,7 +99,7 @@ class EtiquetasQRPostgreSQLTests(PostgreSQLTestBase):
 
     def test_reimprimir_sin_etiqueta_o_activo_inexistente_no_llama_proveedor(self):
         self.assertEqual(self.generar(reimprimir=True).status_code, 404)
-        self.assertEqual(self.cliente(self.admin).post("/api/activos/999999/qr/", {}, format="json").status_code, 404)
+        self.assertEqual(self.cliente(self.admin).post("/api1/activos/999999/qr/", {}, format="json").status_code, 404)
         self.proveedor.assert_not_called()
 
     def test_solo_admin_real_puede_generar_y_consultar(self):
@@ -173,7 +173,7 @@ class EtiquetasQRPostgreSQLTests(PostgreSQLTestBase):
 class EtiquetasQRLiveTests(PostgreSQLTestBase):
     def test_endpoint_genera_y_persiste_etiqueta_real(self):
         activo = self.activo()
-        respuesta = self.cliente(self.admin).post(f"/api/activos/{activo.pk}/qr/", {}, format="json")
+        respuesta = self.cliente(self.admin).post(f"/api1/activos/{activo.pk}/qr/", {}, format="json")
         self.assertEqual(respuesta.status_code, 200, respuesta.data)
         self.assertEqual(respuesta.data["payload_qr"], activo.codigo_inventario)
         svg = ElementTree.fromstring(respuesta.data["svg"])

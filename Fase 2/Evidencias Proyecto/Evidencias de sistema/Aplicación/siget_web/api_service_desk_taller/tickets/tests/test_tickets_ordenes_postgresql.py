@@ -197,7 +197,7 @@ class IntegracionOTEstadosTests(EstadoFixture):
     def test_resolucion_concurrente_con_atencion_rechaza_sin_falso_404(self):
         self.origen("En Proceso")
         def atender():
-            return self.cliente(self.tecnico).post(f"/api/tickets/{self.ticket.pk}/atenciones/",
+            return self.cliente(self.tecnico).post(f"/api2/tickets/{self.ticket.pk}/atenciones/",
                 {"mensaje": "Revisión"}, format="json").status_code
         resultados = self.carrera(lambda: self.cambiar("Resuelto").status_code, atender,
                                  "api_service_desk_taller.tickets.services.registrar_auditoria", "TICKET_ESTADO_CAMBIADO")
@@ -208,7 +208,7 @@ class IntegracionOTEstadosTests(EstadoFixture):
     def test_resolucion_concurrente_con_reasignacion_rechaza_sin_falso_404(self):
         self.origen("En Proceso")
         def reasignar():
-            return self.cliente(self.admin).post(f"/api/tickets/{self.ticket.pk}/asignar/",
+            return self.cliente(self.admin).post(f"/api2/tickets/{self.ticket.pk}/asignar/",
                 {"id_tecnico_asignado": self.segundo.pk, "motivo": "Cambio de turno"}, format="json").status_code
         resultados = self.carrera(lambda: self.cambiar("Resuelto").status_code, reasignar,
                                  "api_service_desk_taller.tickets.services.registrar_auditoria", "TICKET_ESTADO_CAMBIADO")

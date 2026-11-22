@@ -33,7 +33,7 @@ def obtener_reporte_parque_ti(
         parametros["id_ubicacion"] = str(id_ubicacion)
 
     resultado = api_client.get(
-        "/api/reportes/parque-ti/",
+        "/api2/reportes/parque-ti/",
         params=parametros,
     )
 

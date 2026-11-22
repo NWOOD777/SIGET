@@ -21,7 +21,7 @@ class ConsultarInventarioTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=2,
             roles=[ROL_TECNICO],
             data=parametros or {},
@@ -132,7 +132,7 @@ class ConsultarInventarioTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=None,
         )
 
@@ -150,7 +150,7 @@ class ConsultarInventarioTests(ActivosTestBase):
         request = crear_request_con_sesion(
             self.factory,
             "GET",
-            "/api/activos/",
+            "/api1/activos/",
             usuario_id=3,
             roles=[],
         )

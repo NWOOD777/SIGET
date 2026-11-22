@@ -1,6 +1,6 @@
 """
 Rutas URL para la API REST de Asignaciones y Devoluciones.
-Contratos oficiales según Anexo B de Arquitectura: /api/asignaciones/*
+Contratos oficiales según Anexo B de Arquitectura: /api1/asignaciones/*
 """
 from django.urls import path
 

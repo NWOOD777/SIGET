@@ -1,12 +1,12 @@
 # Entregar equipo para una solicitud
 
-Ruta: `/api/solicitudes-asignacion/{id}/entregar/`
+Ruta: `/api1/solicitudes-asignacion/{id}/entregar/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
 | `POST` | Técnico de soporte. | `201`, asignación creada. |
 
-`POST /api/solicitudes-asignacion/{id}/entregar/`
+`POST /api1/solicitudes-asignacion/{id}/entregar/`
 
 ```json
 {"id_activo": 1, "fecha_devolucion_prevista": "2026-10-30T18:00:00Z"}

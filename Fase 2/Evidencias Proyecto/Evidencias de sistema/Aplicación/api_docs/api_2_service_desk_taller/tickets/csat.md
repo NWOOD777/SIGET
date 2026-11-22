@@ -5,7 +5,7 @@ requerido o no una orden de trabajo. La evaluación no puede editarse ni elimina
 
 ## Registrar una evaluación
 
-`POST /api/tickets/{id}/csat/`
+`POST /api2/tickets/{id}/csat/`
 
 Requiere una cuenta activa de **Usuario solicitante** y ser titular del ticket.
 El Administrador y el Técnico no pueden evaluar en nombre del solicitante.
@@ -42,7 +42,7 @@ Los identificadores y la fecha son ilustrativos.
 
 ## Consultar la evaluación
 
-`GET /api/tickets/{id}/csat/`
+`GET /api2/tickets/{id}/csat/`
 
 El titular recibe `200` con la evaluación registrada. Si el ticket no existe o
 aún no está evaluado, devuelve `404`. La consulta no modifica datos.
@@ -51,9 +51,9 @@ aún no está evaluado, devuelve `404`. La consulta no modifica datos.
 
 | Ruta | Resultado |
 |---|---|
-| `GET /api/tickets/indicadores-csat/` | Lista de indicadores para Administrador; indicadores propios para Técnico. |
-| `GET /api/tickets/indicadores-csat/?tecnico={id}` | Indicadores de un técnico autorizado. |
-| `GET /api/tickets/indicadores-csat/{id_tecnico}/` | Indicadores de un técnico autorizado. |
+| `GET /api2/tickets/indicadores-csat/` | Lista de indicadores para Administrador; indicadores propios para Técnico. |
+| `GET /api2/tickets/indicadores-csat/?tecnico={id}` | Indicadores de un técnico autorizado. |
+| `GET /api2/tickets/indicadores-csat/{id_tecnico}/` | Indicadores de un técnico autorizado. |
 
 El Administrador puede consultar cualquier técnico. El Técnico solo puede
 consultarse a sí mismo. Los indicadores se calculan a partir de las evaluaciones

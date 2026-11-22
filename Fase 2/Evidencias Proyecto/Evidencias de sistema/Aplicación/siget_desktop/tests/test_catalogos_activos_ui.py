@@ -70,7 +70,7 @@ class CatalogosActivosDesktopTests(unittest.TestCase):
         ):
             mock_get.return_value = [{"id_categoria": 1, "nombre": "Notebook"}]
             res = services.listar_categorias_activos(search="  Note ")
-            mock_get.assert_called_with("/api/activos/categorias/", params={"search": "Note"})
+            mock_get.assert_called_with("/api1/activos/categorias/", params={"search": "Note"})
             self.assertEqual(len(res), 1)
 
             mock_post.return_value = {"id_marca": 2, "nombre": "Dell"}

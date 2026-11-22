@@ -1,6 +1,6 @@
 # Consultar estados de tickets
 
-Ruta: `/api/tickets/estados/`
+Ruta: `/api2/tickets/estados/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|

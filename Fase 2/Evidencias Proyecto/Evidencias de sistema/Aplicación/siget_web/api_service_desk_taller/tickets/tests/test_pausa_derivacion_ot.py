@@ -162,7 +162,7 @@ class IntegracionOTPausaDerivacionTests(IntegracionOTEstadosTests):
         orden = self.crear_ot()
         pausar_orden_trabajo(orden.pk, self.tecnico, "Esperando repuesto")
         reanudar_orden_trabajo(orden.pk, self.tecnico)
-        ruta = f"/api/ordenes-trabajo/{orden.pk}/historial/"
+        ruta = f"/api2/ordenes-trabajo/{orden.pk}/historial/"
         respuesta = self.cliente(self.tecnico).get(ruta)
         self.assertEqual(respuesta.status_code, 200, respuesta.data)
         self.assertEqual([evento["accion"] for evento in respuesta.data], ["OT_REANUDADA", "OT_PAUSADA", "OT_CREADA"])

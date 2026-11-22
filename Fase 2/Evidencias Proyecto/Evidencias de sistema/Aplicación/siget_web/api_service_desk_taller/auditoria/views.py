@@ -139,7 +139,7 @@ def _validar_id_usuario(valor: str, parametro: str) -> int:
 
 class AuditoriaListAPIView(APIView):
     """
-    GET /api/auditoria/
+    GET /api2/auditoria/
     Consulta histórica de operaciones y eventos críticos.
     Permite filtrar por identificador de usuario y por activo (código de inventario).
     Solo lectura: los métodos de escritura son rechazados con 405 Method Not Allowed.
@@ -238,7 +238,7 @@ class AuditoriaListAPIView(APIView):
 
 class AuditoriaDetailAPIView(APIView):
     """
-    GET /api/auditoria/<int:pk>/
+    GET /api2/auditoria/<int:pk>/
     Consulta detallada de un evento de auditoría específico en solo lectura.
     """
 

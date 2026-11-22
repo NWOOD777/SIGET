@@ -1,6 +1,6 @@
 # Historial y trazabilidad de un equipo
 
-Ruta: `GET /api/activos/historial/?search={identificador}`
+Ruta: `GET /api1/activos/historial/?search={identificador}`
 
 Disponible para las cuentas autorizadas a consultar activos. El parámetro `search`
 es obligatorio y acepta un código de inventario, número de serie o ID exacto.

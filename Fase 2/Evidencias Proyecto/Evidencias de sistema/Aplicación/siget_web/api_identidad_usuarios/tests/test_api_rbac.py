@@ -64,7 +64,7 @@ class ApiRbacTests(RbacTestBase):
         """
         1. Toda petición a la API administrativa sin sesión activa es rechazada con 403 Forbidden.
         """
-        req = _crear_request(self.factory, "GET", "/api/usuarios/")
+        req = _crear_request(self.factory, "GET", "/api3/usuarios/")
         view = UsuarioListAPIView.as_view()
 
         with patch("api_identidad_usuarios.permissions.obtener_usuario_actual", return_value=None):
@@ -81,7 +81,7 @@ class ApiRbacTests(RbacTestBase):
         req = _crear_request(
             self.factory,
             "GET",
-            "/api/usuarios/",
+            "/api3/usuarios/",
             usuario_id=3,
             roles=[ROL_USUARIO_SOLICITANTE],
         )
@@ -105,7 +105,7 @@ class ApiRbacTests(RbacTestBase):
         3. Técnico de soporte recibe 403 (las operaciones administrativas de  son exclusivas de Administrador).
         """
         req = _crear_request(
-            self.factory, "GET", "/api/usuarios/", usuario_id=2, roles=[ROL_TECNICO]
+            self.factory, "GET", "/api3/usuarios/", usuario_id=2, roles=[ROL_TECNICO]
         )
         view = UsuarioListAPIView.as_view()
 
@@ -139,7 +139,7 @@ class ApiRbacTests(RbacTestBase):
         req = _crear_request(
             self.factory,
             "POST",
-            "/api/usuarios/aprovisionar/",
+            "/api3/usuarios/aprovisionar/",
             usuario_id=2,
             roles=[ROL_ADMINISTRADOR],  # Manipulación deliberada
             data=payload,
@@ -163,7 +163,7 @@ class ApiRbacTests(RbacTestBase):
 
     def test_05_administrador_aprovisiona_usuario_exitosamente_retorna_201(self):
         """
-        5. Administrador del sistema aprovisiona usuario válido vía POST /api/usuarios/aprovisionar/.
+        5. Administrador del sistema aprovisiona usuario válido vía POST /api3/usuarios/aprovisionar/.
         Retorna 201 Created con ficha completa de acceso.
         """
         payload = {
@@ -176,7 +176,7 @@ class ApiRbacTests(RbacTestBase):
         req = _crear_request(
             self.factory,
             "POST",
-            "/api/usuarios/aprovisionar/",
+            "/api3/usuarios/aprovisionar/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -237,7 +237,7 @@ class ApiRbacTests(RbacTestBase):
         req = _crear_request(
             self.factory,
             "POST",
-            "/api/usuarios/aprovisionar/",
+            "/api3/usuarios/aprovisionar/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -297,7 +297,7 @@ class ApiRbacTests(RbacTestBase):
         req = _crear_request(
             self.factory,
             "POST",
-            "/api/usuarios/aprovisionar/",
+            "/api3/usuarios/aprovisionar/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -329,12 +329,12 @@ class ApiRbacTests(RbacTestBase):
 
     def test_07_administrador_lista_usuarios_del_sistema(self):
         """
-        7. GET /api/usuarios/ retorna listado de usuarios con sus roles asociados (200 OK).
+        7. GET /api3/usuarios/ retorna listado de usuarios con sus roles asociados (200 OK).
         """
         req = _crear_request(
             self.factory,
             "GET",
-            "/api/usuarios/",
+            "/api3/usuarios/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -361,12 +361,12 @@ class ApiRbacTests(RbacTestBase):
 
     def test_08_consultar_acceso_rbac_usuario_retorna_roles_y_permisos_efectivos(self):
         """
-        8. GET /api/usuarios/2/acceso/ retorna roles y permisos efectivos consolidados (200 OK).
+        8. GET /api3/usuarios/2/acceso/ retorna roles y permisos efectivos consolidados (200 OK).
         """
         req = _crear_request(
             self.factory,
             "GET",
-            "/api/usuarios/2/acceso/",
+            "/api3/usuarios/2/acceso/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -408,13 +408,13 @@ class ApiRbacTests(RbacTestBase):
 
     def test_09_administrador_modifica_roles_de_usuario_correctamente(self):
         """
-        9. POST /api/usuarios/2/roles/ asigna nuevos roles y retorna ficha actualizada (200 OK).
+        9. POST /api3/usuarios/2/roles/ asigna nuevos roles y retorna ficha actualizada (200 OK).
         """
         payload = {"roles": [ROL_TECNICO, ROL_ADMINISTRADOR]}
         req = _crear_request(
             self.factory,
             "POST",
-            "/api/usuarios/2/roles/",
+            "/api3/usuarios/2/roles/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -452,12 +452,12 @@ class ApiRbacTests(RbacTestBase):
 
     def test_10_administrador_retira_rol_de_usuario_exitosamente(self):
         """
-        10. DELETE /api/usuarios/2/roles/2/ retira un rol del usuario (200 OK).
+        10. DELETE /api3/usuarios/2/roles/2/ retira un rol del usuario (200 OK).
         """
         req = _crear_request(
             self.factory,
             "DELETE",
-            "/api/usuarios/2/roles/2/",
+            "/api3/usuarios/2/roles/2/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -491,7 +491,7 @@ class ApiRbacTests(RbacTestBase):
         req = _crear_request(
             self.factory,
             "DELETE",
-            "/api/usuarios/2/roles/2/",
+            "/api3/usuarios/2/roles/2/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -525,12 +525,12 @@ class ApiRbacTests(RbacTestBase):
 
     def test_12_administrador_consulta_catalogo_de_roles_con_permisos(self):
         """
-        12. GET /api/usuarios/roles/ retorna roles con permisos asociados (200 OK).
+        12. GET /api3/usuarios/roles/ retorna roles con permisos asociados (200 OK).
         """
         req = _crear_request(
             self.factory,
             "GET",
-            "/api/usuarios/roles/",
+            "/api3/usuarios/roles/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )
@@ -564,13 +564,13 @@ class ApiRbacTests(RbacTestBase):
 
     def test_13_administrador_agrega_permiso_a_rol(self):
         """
-        13. POST /api/usuarios/roles/2/permisos/ agrega permiso al rol (201 Created).
+        13. POST /api3/usuarios/roles/2/permisos/ agrega permiso al rol (201 Created).
         """
         payload = {"codigo": "OT_GESTIONAR"}
         req = _crear_request(
             self.factory,
             "POST",
-            "/api/usuarios/roles/2/permisos/",
+            "/api3/usuarios/roles/2/permisos/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
             data=payload,
@@ -601,12 +601,12 @@ class ApiRbacTests(RbacTestBase):
 
     def test_14_administrador_retira_permiso_de_rol(self):
         """
-        14. DELETE /api/usuarios/roles/2/permisos/1/ retira asociación en RolPermiso (200 OK).
+        14. DELETE /api3/usuarios/roles/2/permisos/1/ retira asociación en RolPermiso (200 OK).
         """
         req = _crear_request(
             self.factory,
             "DELETE",
-            "/api/usuarios/roles/2/permisos/1/",
+            "/api3/usuarios/roles/2/permisos/1/",
             usuario_id=1,
             roles=[ROL_ADMINISTRADOR],
         )

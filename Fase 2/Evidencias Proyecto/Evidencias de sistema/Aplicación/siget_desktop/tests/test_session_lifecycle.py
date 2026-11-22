@@ -51,13 +51,13 @@ class SessionLifecycleTests(unittest.TestCase):
         response=MagicMock(status_code=401)
         response.json.return_value={'codigo':'token_expirado'}
         with patch('requests.Session.request',return_value=response), self.assertRaises(TokenExpiredApiError):
-            ApiClient().get('/api/usuarios/me/')
+            ApiClient().get('/api3/usuarios/me/')
         self.assertIsNone(current_session.access_token)
 
     def test_token_vencido_no_sale_a_red(self):
         current_session.set_tokens('token',0)
         with patch('requests.Session.request') as network, self.assertRaises(TokenExpiredApiError):
-            ApiClient().get('/api/activos/')
+            ApiClient().get('/api1/activos/')
         network.assert_not_called()
         self.assertIsNone(current_session.access_token)
 
@@ -68,7 +68,7 @@ class SessionLifecycleTests(unittest.TestCase):
                 response=MagicMock(status_code=403)
                 response.json.return_value={'codigo':code}
                 with patch('requests.Session.request',return_value=response), self.assertRaises(ForbiddenApiError):
-                    ApiClient().get('/api/usuarios/')
+                    ApiClient().get('/api3/usuarios/')
                 self.assertEqual(current_session.is_authenticated(),preserved)
 
     def test_respuesta_anterior_no_rellena_tablas(self):
@@ -98,7 +98,7 @@ class SessionLifecycleTests(unittest.TestCase):
             current_session.set_tokens('nuevo',3600)
             return response
         with patch('requests.Session.request',side_effect=late), self.assertRaises(TokenExpiredApiError):
-            ApiClient().get('/api/usuarios/me/')
+            ApiClient().get('/api3/usuarios/me/')
         self.assertEqual(current_session.access_token,'nuevo')
 
     def test_expiracion_retorna_al_acceso_y_limpia_vistas(self):

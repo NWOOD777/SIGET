@@ -11,7 +11,7 @@ from .models import Repuesto
 
 class AlertasRepuestosPostgreSQLTests(PostgreSQLTestBase):
 
-    URL_ALERTAS = "/api/repuestos/alertas/"
+    URL_ALERTAS = "/api2/repuestos/alertas/"
 
     def setUp(self):
         super().setUp()
@@ -25,7 +25,7 @@ class AlertasRepuestosPostgreSQLTests(PostgreSQLTestBase):
 
     def url_minimo(self):
         return (
-            f"/api/repuestos/"
+            f"/api2/repuestos/"
             f"{self.repuesto.id_repuesto}/stock-minimo/"
         )
 
@@ -161,7 +161,7 @@ class AlertasRepuestosPostgreSQLTests(PostgreSQLTestBase):
 
     def test_repuesto_inexistente(self):
         respuesta = self.cliente(self.admin).patch(
-            "/api/repuestos/999999/stock-minimo/",
+            "/api2/repuestos/999999/stock-minimo/",
             {"stock_minimo": 10},
             format="json",
         )

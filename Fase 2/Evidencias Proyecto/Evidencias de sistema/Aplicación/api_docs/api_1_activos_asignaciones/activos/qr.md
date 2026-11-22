@@ -1,6 +1,7 @@
 # Etiquetas QR de activos
 
-**Ruta:** `/api/activos/{id}/qr/`  
+**Ruta:** `/api1/activos/{id}/qr/`
+
 **Permiso:** Administrador del sistema, verificado en PostgreSQL.
 
 ## Consultar la asociación

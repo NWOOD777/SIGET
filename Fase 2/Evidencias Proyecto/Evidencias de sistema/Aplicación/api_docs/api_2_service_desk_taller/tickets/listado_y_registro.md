@@ -1,6 +1,6 @@
 # Consultar y crear tickets
 
-Ruta: `/api/tickets/`
+Ruta: `/api2/tickets/`
 
 | Método | Acceso | Respuesta correcta |
 |---|---|---|
@@ -9,11 +9,11 @@ Ruta: `/api/tickets/`
 
 ## Consultar
 
-`GET /api/tickets/` admite `search` para código, asunto o descripción; `estado` y `prioridad` por identificador o nombre; y `activo` por identificador, código o serie. Para Administrador y Técnico, `usuario` permite filtrar por identificador, correo, nombres o apellidos del solicitante.
+`GET /api2/tickets/` admite `search` para código, asunto o descripción; `estado` y `prioridad` por identificador o nombre; y `activo` por identificador, código o serie. Para Administrador y Técnico, `usuario` permite filtrar por identificador, correo, nombres o apellidos del solicitante.
 
 ### Bandeja de tickets disponibles
 
-`GET /api/tickets/?estado=Abierto&sin_asignar=true` devuelve únicamente tickets **Abiertos y sin técnico asignado**, dentro del alcance visible para el usuario autenticado. `sin_asignar=true` aplica ambas condiciones incluso si no se indica `estado`.
+`GET /api2/tickets/?estado=Abierto&sin_asignar=true` devuelve únicamente tickets **Abiertos y sin técnico asignado**, dentro del alcance visible para el usuario autenticado. `sin_asignar=true` aplica ambas condiciones incluso si no se indica `estado`.
 
 El parámetro opcional admite exclusivamente `true` o `false` en minúsculas. Omitirlo o utilizar `sin_asignar=false` conserva el comportamiento anterior, sin añadir restricciones. Un valor vacío u otro valor devuelve **400**:
 
@@ -29,7 +29,7 @@ La respuesta conserva la lista sin paginación existente y el orden descendente 
 
 ## Registrar
 
-`POST /api/tickets/`
+`POST /api2/tickets/`
 
 ```json
 {
