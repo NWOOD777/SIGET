@@ -2,6 +2,8 @@
 Vistas API REST para solicitudes de asignación, asignaciones y devoluciones.
 """
 from django.db.models import Q
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import exceptions, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -49,6 +51,21 @@ def _extraer_ip(request: Request) -> str | None:
     return direccion_ip_cliente(request)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: SolicitudAsignacionReadSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('estado', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('categoria', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('usuario', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+    post=extend_schema(
+        request=SolicitudAsignacionCreateSerializer,
+        responses={201: SolicitudAsignacionReadSerializer},
+    ),
+)
 class SolicitudAsignacionListCreateView(APIView):
     """
     Lista solicitudes de asignación (GET) y registra una nueva solicitud (POST).
@@ -142,6 +159,14 @@ class SolicitudAsignacionListCreateView(APIView):
         return Response(SolicitudAsignacionReadSerializer(solicitud).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: SolicitudAsignacionReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class SolicitudAsignacionDetailView(APIView):
     """
     Detalle de una solicitud de asignación.
@@ -173,6 +198,15 @@ class SolicitudAsignacionDetailView(APIView):
         return Response(SolicitudAsignacionReadSerializer(solicitud).data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=None,
+        responses={200: SolicitudAsignacionReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class SolicitudAsignacionAprobarView(APIView):
     """
     Aprobar solicitud de asignación (POST).
@@ -203,6 +237,15 @@ class SolicitudAsignacionAprobarView(APIView):
         return Response(SolicitudAsignacionReadSerializer(solicitud_aprobada).data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=SolicitudRechazoSerializer,
+        responses={200: SolicitudAsignacionReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class SolicitudAsignacionRechazarView(APIView):
     """
     Rechazar solicitud de asignación (POST).
@@ -240,6 +283,15 @@ class SolicitudAsignacionRechazarView(APIView):
         return Response(SolicitudAsignacionReadSerializer(solicitud_rechazada).data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=EntregaAsignacionSerializer,
+        responses={201: AsignacionReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class SolicitudAsignacionEntregarView(APIView):
     """
     Registrar entrega física y materializar asignación (POST).
@@ -278,6 +330,22 @@ class SolicitudAsignacionEntregarView(APIView):
         return Response(AsignacionReadSerializer(asignacion).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: AsignacionReadSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('usuario', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('estado', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('equipo', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('activo', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+    post=extend_schema(
+        request=AsignacionCreateSerializer,
+        responses={201: AsignacionReadSerializer},
+    ),
+)
 class AsignacionListCreateView(APIView):
     """
     Consulta de asignaciones (GET) y registro directo de asignación/entrega (POST).
@@ -392,6 +460,14 @@ class AsignacionListCreateView(APIView):
         return Response(AsignacionReadSerializer(asignacion).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: AsignacionReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class AsignacionDetailView(APIView):
     """
     Detalle de una asignación física (GET).
@@ -427,6 +503,15 @@ class AsignacionDetailView(APIView):
         return Response(AsignacionReadSerializer(asignacion).data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=DevolucionActivoCreateSerializer,
+        responses={201: DevolucionActivoReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class AsignacionDevolucionView(APIView):
     """
     Registrar devolución y evaluación de equipo devuelto (POST).
@@ -467,6 +552,11 @@ class AsignacionDevolucionView(APIView):
         return Response(DevolucionActivoReadSerializer(devolucion).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: EstadoSolicitudAsignacionSerializer(many=True)},
+    ),
+)
 class EstadoSolicitudListView(APIView):
     permission_classes = [PuedeConsultarSolicitudes]
 
@@ -475,6 +565,11 @@ class EstadoSolicitudListView(APIView):
         return Response(EstadoSolicitudAsignacionSerializer(estados, many=True).data)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: EstadoAsignacionSerializer(many=True)},
+    ),
+)
 class EstadoAsignacionListView(APIView):
     permission_classes = [PuedeConsultarAsignaciones]
 

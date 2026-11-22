@@ -2,6 +2,8 @@ from typing import Any
 
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError, Q
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -39,6 +41,21 @@ from .serializers import (
 )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: ActivoSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('tipo', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('ubicacion', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('estado', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+    post=extend_schema(
+        request=ActivoSerializer,
+        responses={201: ActivoSerializer},
+    ),
+)
 class ActivoListCreateView(APIView):
     """
     Lista activos TI (GET) y registra nuevos activos (POST).
@@ -117,6 +134,34 @@ class ActivoListCreateView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: ActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    put=extend_schema(
+        request=ActivoSerializer,
+        responses={200: ActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    patch=extend_schema(
+        request=ActivoSerializer,
+        responses={200: ActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    delete=extend_schema(
+        responses={204: None},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class ActivoDetailView(APIView):
     """
     Detalle (GET), modificación (PUT / PATCH) y eliminación protegida (DELETE).
@@ -318,6 +363,18 @@ class _CatalogoDetailBaseView(APIView):
         )
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=CategoriaActivoSerializer,
+        responses={201: CategoriaActivoSerializer},
+    ),
+    get=extend_schema(
+        responses={200: CategoriaActivoSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class CategoriaActivoListView(_CatalogoListCreateBaseView):
     serializer_class = CategoriaActivoSerializer
 
@@ -332,6 +389,34 @@ class CategoriaActivoListView(_CatalogoListCreateBaseView):
         return Response(CategoriaActivoSerializer(categorias, many=True).data)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: CategoriaActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    put=extend_schema(
+        request=CategoriaActivoSerializer,
+        responses={200: CategoriaActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    patch=extend_schema(
+        request=CategoriaActivoSerializer,
+        responses={200: CategoriaActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    delete=extend_schema(
+        responses={204: None},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class CategoriaActivoDetailView(_CatalogoDetailBaseView):
     model = CategoriaActivo
     serializer_class = CategoriaActivoSerializer
@@ -399,6 +484,18 @@ class CategoriaActivoDetailView(_CatalogoDetailBaseView):
             return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=MarcaSerializer,
+        responses={201: MarcaSerializer},
+    ),
+    get=extend_schema(
+        responses={200: MarcaSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class MarcaListView(_CatalogoListCreateBaseView):
     serializer_class = MarcaSerializer
 
@@ -413,6 +510,34 @@ class MarcaListView(_CatalogoListCreateBaseView):
         return Response(MarcaSerializer(marcas, many=True).data)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: MarcaSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    put=extend_schema(
+        request=MarcaSerializer,
+        responses={200: MarcaSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    patch=extend_schema(
+        request=MarcaSerializer,
+        responses={200: MarcaSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    delete=extend_schema(
+        responses={204: None},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class MarcaDetailView(_CatalogoDetailBaseView):
     model = Marca
     serializer_class = MarcaSerializer
@@ -469,6 +594,18 @@ class MarcaDetailView(_CatalogoDetailBaseView):
             return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=ModeloActivoSerializer,
+        responses={201: ModeloActivoSerializer},
+    ),
+    get=extend_schema(
+        responses={200: ModeloActivoSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class ModeloActivoListView(_CatalogoListCreateBaseView):
     serializer_class = ModeloActivoSerializer
 
@@ -490,6 +627,34 @@ class ModeloActivoListView(_CatalogoListCreateBaseView):
         return Response(ModeloActivoSerializer(modelos, many=True).data)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: ModeloActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    put=extend_schema(
+        request=ModeloActivoSerializer,
+        responses={200: ModeloActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    patch=extend_schema(
+        request=ModeloActivoSerializer,
+        responses={200: ModeloActivoSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    delete=extend_schema(
+        responses={204: None},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class ModeloActivoDetailView(_CatalogoDetailBaseView):
     model = ModeloActivo
     serializer_class = ModeloActivoSerializer
@@ -554,6 +719,18 @@ class ModeloActivoDetailView(_CatalogoDetailBaseView):
             return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=UbicacionSerializer,
+        responses={201: UbicacionSerializer},
+    ),
+    get=extend_schema(
+        responses={200: UbicacionSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class UbicacionListView(_CatalogoListCreateBaseView):
     serializer_class = UbicacionSerializer
 
@@ -572,6 +749,34 @@ class UbicacionListView(_CatalogoListCreateBaseView):
         return Response(UbicacionSerializer(ubicaciones, many=True).data)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: UbicacionSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    put=extend_schema(
+        request=UbicacionSerializer,
+        responses={200: UbicacionSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    patch=extend_schema(
+        request=UbicacionSerializer,
+        responses={200: UbicacionSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    delete=extend_schema(
+        responses={204: None},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class UbicacionDetailView(_CatalogoDetailBaseView):
     model = Ubicacion
     serializer_class = UbicacionSerializer
@@ -631,6 +836,11 @@ class UbicacionDetailView(_CatalogoDetailBaseView):
             return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: EstadoActivoSerializer(many=True)},
+    ),
+)
 class EstadoActivoListView(APIView):
     permission_classes = [PuedeConsultarActivos]
 
@@ -639,6 +849,14 @@ class EstadoActivoListView(APIView):
 
         return Response(EstadoActivoSerializer(estados, many=True).data)
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class ActivoHistorialView(APIView):
     """
     Consulta la trazabilidad de un activo:

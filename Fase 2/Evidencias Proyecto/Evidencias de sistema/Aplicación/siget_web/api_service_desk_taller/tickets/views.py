@@ -6,6 +6,8 @@ from contextlib import nullcontext
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import exceptions, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -56,6 +58,23 @@ from siget.db import bloquear_operacion
 from siget.http import direccion_ip_cliente
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: TicketReadSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('sin_asignar', OpenApiTypes.BOOL, OpenApiParameter.QUERY),
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('estado', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('prioridad', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('usuario', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('activo', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+    post=extend_schema(
+        request=TicketCreateSerializer,
+        responses={201: TicketReadSerializer},
+    ),
+)
 class TicketListCreateView(APIView):
     """
     Lista tickets (GET) y registra un nuevo ticket (POST).
@@ -181,6 +200,14 @@ class TicketListCreateView(APIView):
         return Response(TicketReadSerializer(ticket).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: TicketReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class TicketDetailView(APIView):
     """
     Consulta de detalle de un ticket específico.
@@ -213,6 +240,11 @@ class TicketDetailView(APIView):
         return Response(TicketReadSerializer(ticket).data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: PrioridadTicketSerializer(many=True)},
+    ),
+)
 class PrioridadListView(APIView):
     permission_classes = [PuedeConsultarTickets]
 
@@ -221,6 +253,11 @@ class PrioridadListView(APIView):
         return Response(PrioridadTicketSerializer(prioridades, many=True).data)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: EstadoTicketSerializer(many=True)},
+    ),
+)
 class EstadoTicketListView(APIView):
     permission_classes = [PuedeConsultarTickets]
 
@@ -229,6 +266,11 @@ class EstadoTicketListView(APIView):
         return Response(EstadoTicketSerializer(estados, many=True).data)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: SLASerializer(many=True)},
+    ),
+)
 class SLAListView(APIView):
     permission_classes = [PuedeConsultarTickets]
 
@@ -237,6 +279,15 @@ class SLAListView(APIView):
         return Response(SLASerializer(politicas, many=True).data)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=TicketAsignacionSerializer,
+        responses={200: TicketReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class TicketAsignarView(APIView):
     permission_classes = [PuedeAsignarTickets]
 
@@ -255,6 +306,21 @@ class TicketAsignarView(APIView):
         return Response(TicketReadSerializer(ticket).data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: TicketAtencionReadSerializer(many=True)},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    post=extend_schema(
+        request=TicketAtencionCreateSerializer,
+        responses={201: TicketAtencionReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class TicketAtencionListCreateView(APIView):
     permission_classes = [PuedeAtenderTickets]
 
@@ -288,6 +354,15 @@ class TicketAtencionListCreateView(APIView):
         return Response(TicketAtencionReadSerializer(atencion).data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema_view(
+    patch=extend_schema(
+        request=TicketEstadoSerializer,
+        responses={200: TicketReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class TicketEstadoView(APIView):
     permission_classes = [PuedeAtenderTickets]
 
@@ -306,6 +381,15 @@ class TicketEstadoView(APIView):
         return Response(TicketReadSerializer(ticket).data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=None,
+        responses={200: TicketReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class TicketTomarView(APIView):
     permission_classes = [PuedeAtenderTickets]
 
@@ -318,6 +402,21 @@ class TicketTomarView(APIView):
         return Response(TicketReadSerializer(ticket).data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: EvaluacionCSATReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    post=extend_schema(
+        request=EvaluacionCSATCreateSerializer,
+        responses={201: EvaluacionCSATReadSerializer},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class TicketCSATView(APIView):
     """
     Consulta (GET) y registro único (POST) de la evaluación de satisfacción
@@ -363,6 +462,15 @@ class TicketCSATView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        operation_id="tickets_indicadores_csat_consultar",
+        responses={200: {"oneOf": [{"type": "object", "additionalProperties": {}}, {"type": "array", "items": {"type": "object", "additionalProperties": {}}}]}},
+        parameters=[
+            OpenApiParameter('tecnico', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class IndicadoresCSATListView(APIView):
     """
     Consulta de indicadores CSAT por técnico:
@@ -413,6 +521,14 @@ class IndicadoresCSATListView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: IndicadoresCSATTecnicoSerializer},
+        parameters=[
+            OpenApiParameter('id_tecnico', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class IndicadoresCSATDetailView(APIView):
     """
     Consulta de indicadores CSAT de un técnico específico.

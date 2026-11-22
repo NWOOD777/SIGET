@@ -2,6 +2,8 @@
 
 from typing import cast
 
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -16,6 +18,21 @@ class SolicitudEtiquetaSerializer(serializers.Serializer):
     reimprimir = serializers.BooleanField(default=False)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    post=extend_schema(
+        request=SolicitudEtiquetaSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class ActivoQRView(APIView):
     permission_classes = [PuedeAdministrarActivos]
 

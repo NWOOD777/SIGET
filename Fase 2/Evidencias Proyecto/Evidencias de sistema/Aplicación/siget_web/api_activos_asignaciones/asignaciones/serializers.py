@@ -1,6 +1,8 @@
 """
 Serializadores DRF para solicitudes de asignación, asignaciones y devoluciones.
 """
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from api_activos_asignaciones.asignaciones.models import (
@@ -43,6 +45,7 @@ class SolicitudAsignacionReadSerializer(serializers.ModelSerializer):
             "motivo_rechazo",
         ]
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_solicitante(self, obj: SolicitudAsignacion):
         u = obj.id_usuario
         return {
@@ -52,6 +55,7 @@ class SolicitudAsignacionReadSerializer(serializers.ModelSerializer):
             "correo": u.correo,
         }
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_categoria(self, obj: SolicitudAsignacion):
         c = obj.id_categoria
         return {
@@ -59,6 +63,7 @@ class SolicitudAsignacionReadSerializer(serializers.ModelSerializer):
             "nombre": c.nombre,
         }
 
+    @extend_schema_field({"type": "object", "nullable": True})
     def get_resolutor(self, obj: SolicitudAsignacion):
         if not obj.id_administrador_resolutor:
             return None
@@ -114,6 +119,7 @@ class AsignacionReadSerializer(serializers.ModelSerializer):
             "fecha_finalizacion",
         ]
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_activo(self, obj: Asignacion):
         a = obj.id_activo
         return {
@@ -125,6 +131,7 @@ class AsignacionReadSerializer(serializers.ModelSerializer):
             "estado": a.id_estado_activo.nombre if hasattr(a, "id_estado_activo") else "",
         }
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_tecnico_entrega(self, obj: Asignacion):
         t = obj.id_tecnico_entrega
         return {
@@ -161,6 +168,7 @@ class DevolucionActivoReadSerializer(serializers.ModelSerializer):
             "observaciones",
         ]
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_tecnico_receptor(self, obj: DevolucionActivo):
         t = obj.id_tecnico_receptor
         return {
@@ -170,6 +178,7 @@ class DevolucionActivoReadSerializer(serializers.ModelSerializer):
             "correo": t.correo,
         }
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_estado_activo_resultante(self, obj: DevolucionActivo):
         e = obj.id_estado_activo_resultante
         return {

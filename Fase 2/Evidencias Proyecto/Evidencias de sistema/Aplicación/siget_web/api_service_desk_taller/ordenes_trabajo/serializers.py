@@ -4,6 +4,8 @@ from collections.abc import Mapping
 from typing import Any
 
 from django.db import connection
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from api_identidad_usuarios.models import Usuario
@@ -13,6 +15,7 @@ from api_service_desk_taller.tickets.models import Ticket
 from .models import OrdenRepuesto, OrdenTrabajo
 
 
+@extend_schema_field({"type": "integer", "minimum": 1, "maximum": 2147483647})
 class IdentificadorOTField(serializers.Field):
     """Acepta enteros o cadenas ASCII de dígitos, sin coerción de bool/float."""
 
@@ -44,6 +47,7 @@ class TextoOTField(serializers.CharField):
         return super().to_internal_value(valor)
 
 
+@extend_schema_field(OpenApiTypes.BOOL)
 class BooleanoOTField(serializers.Field):
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)

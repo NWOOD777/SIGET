@@ -1,5 +1,7 @@
 from datetime import date
 
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -15,6 +17,16 @@ from api_service_desk_taller.reportes.services import (
 from api_service_desk_taller.tickets.models import Ticket
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('fecha_inicio', OpenApiTypes.DATE, OpenApiParameter.QUERY, required=True),
+            OpenApiParameter('fecha_fin', OpenApiTypes.DATE, OpenApiParameter.QUERY, required=True),
+            OpenApiParameter('id_categoria', OpenApiTypes.INT, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class DashboardReportesView(APIView):
     """
     Indicadores de soporte.
@@ -91,6 +103,17 @@ class DashboardReportesView(APIView):
         return Response(metricas)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('fecha_inicio', OpenApiTypes.DATE, OpenApiParameter.QUERY, required=True),
+            OpenApiParameter('fecha_fin', OpenApiTypes.DATE, OpenApiParameter.QUERY, required=True),
+            OpenApiParameter('id_ubicacion', OpenApiTypes.INT, OpenApiParameter.QUERY),
+            OpenApiParameter('incluir_costos', OpenApiTypes.BOOL, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class ReporteParqueTIView(APIView):
     """
     Reporte del inventario y sus costos.

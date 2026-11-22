@@ -1,5 +1,7 @@
 # API 3 — Identidad y Usuarios
 
+[Documentación interactiva](http://localhost:8000/api3/docs/) · [Esquema OpenAPI](http://localhost:8000/api3/schema/)
+
 Implementación en [`api_identidad_usuarios`](../../siget_web/api_identidad_usuarios/). La API administra la identidad local de SIGET. [Auth0](../externas/auth0/README.md) gestiona la autenticación externa.
 
 Servicios compartidos del backend para identificar cuentas y administrar sus permisos. Se documentan en forma transversal a las dos APIs propias. El Administrador gestiona usuarios y RBAC; cada cuenta activa puede consultar su identidad y permisos propios.

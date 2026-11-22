@@ -1,5 +1,7 @@
 # API 2 — Service Desk y Taller
 
+[Documentación interactiva](http://localhost:8000/api2/docs/) · [Esquema OpenAPI](http://localhost:8000/api2/schema/)
+
 Gestiona tickets, órdenes de trabajo, reparaciones, repuestos, reportes y auditoría. Implementación en [`api_service_desk_taller`](../../siget_web/api_service_desk_taller/).
 El acceso y las validaciones de cada operación se describen en sus guías.
 

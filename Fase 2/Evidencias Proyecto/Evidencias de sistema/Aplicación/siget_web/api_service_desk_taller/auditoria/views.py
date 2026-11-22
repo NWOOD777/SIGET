@@ -8,6 +8,8 @@ from typing import Any
 
 from django.db.models import Q, Value
 from django.db.models.functions import Concat
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.request import Request
@@ -137,6 +139,23 @@ def _validar_id_usuario(valor: str, parametro: str) -> int:
     return identificador
 
 
+@extend_schema_view(
+    get=extend_schema(
+        operation_id="auditoria_listar",
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('usuario', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('id_usuario', OpenApiTypes.INT, OpenApiParameter.QUERY),
+            OpenApiParameter('modulo', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('accion', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('activo', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('codigo_inventario', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('page', OpenApiTypes.INT, OpenApiParameter.QUERY),
+            OpenApiParameter('page_size', OpenApiTypes.INT, OpenApiParameter.QUERY),
+            OpenApiParameter('limite', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class AuditoriaListAPIView(APIView):
     """
     GET /api2/auditoria/
@@ -236,6 +255,14 @@ class AuditoriaListAPIView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class AuditoriaDetailAPIView(APIView):
     """
     GET /api2/auditoria/<int:pk>/
@@ -254,6 +281,15 @@ class AuditoriaDetailAPIView(APIView):
 
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('tipo', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class AuditoriaOpcionesAPIView(APIView):
     """Opciones acotadas para seleccionar filtros sin exponer el catálogo personal completo."""
 

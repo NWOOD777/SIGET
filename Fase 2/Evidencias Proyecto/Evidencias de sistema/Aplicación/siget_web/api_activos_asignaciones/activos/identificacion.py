@@ -3,12 +3,14 @@
 from typing import Any, cast
 
 from django.db.models import Q
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import exceptions, serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api_activos_asignaciones.asignaciones.models import Asignacion, SolicitudAsignacion
 from api_identidad_usuarios.services import ROL_TECNICO, es_administrador, usuario_tiene_rol
+from siget.documentacion import EsquemaConAutenticacion
 
 from .models import Activo
 from .permissions import _obtener_usuario_siget
@@ -31,7 +33,17 @@ class ConflictoIdentificacion(exceptions.APIException):
     default_detail = "El activo no es compatible con esta operación."
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: ActivoSerializer},
+        parameters=[
+            ConsultaIdentificadorSerializer,
+        ],
+    ),
+)
 class IdentificarActivoView(APIView):
+    schema = EsquemaConAutenticacion()
+
     def get(self, request):
         usuario = _obtener_usuario_siget(request)
         if usuario is None:

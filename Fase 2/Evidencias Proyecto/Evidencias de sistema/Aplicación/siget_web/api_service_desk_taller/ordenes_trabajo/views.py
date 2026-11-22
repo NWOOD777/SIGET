@@ -1,5 +1,7 @@
 from typing import Any, cast
 
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import exceptions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -38,6 +40,15 @@ def validar_id_orden(pk) -> int:
     return validar_entrada(RutaOrdenTrabajoSerializer, {"id_orden": pk})["id_orden"]
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=CierreTecnicoEntradaSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class CompletarOrdenTrabajoView(APIView):
     permission_classes = [PuedeCompletarOrdenTrabajo]
 
@@ -99,6 +110,15 @@ def serializar_orden(orden):
     }
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: {"type": "array", "items": {"type": "object", "additionalProperties": {}}}},
+    ),
+    post=extend_schema(
+        request=CrearOrdenTrabajoSerializer,
+        responses={201: OpenApiTypes.OBJECT},
+    ),
+)
 class OrdenTrabajoListCreateView(APIView):
     permission_classes = [PuedeGestionarOrdenesTrabajo]
 
@@ -136,6 +156,14 @@ class OrdenTrabajoListCreateView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: {"type": "array", "items": {"type": "object", "additionalProperties": {}}}},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class HistorialOrdenTrabajoView(APIView):
     permission_classes = [PuedeGestionarOrdenesTrabajo]
 
@@ -177,6 +205,15 @@ class HistorialOrdenTrabajoView(APIView):
         )
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=OperacionOTSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class IniciarReparacionView(APIView):
     permission_classes = [PuedeGestionarOrdenesTrabajo]
 
@@ -201,6 +238,15 @@ class IniciarReparacionView(APIView):
         )
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=PausarOrdenTrabajoSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class PausarOrdenTrabajoView(APIView):
     permission_classes = [PuedeGestionarOrdenesTrabajo]
 
@@ -231,6 +277,11 @@ class PausarOrdenTrabajoView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: {"type": "array", "items": {"type": "object", "additionalProperties": {}}}},
+    ),
+)
 class ListarTecnicosOTView(APIView):
     """Lista los técnicos activos que pueden recibir una OT."""
 
@@ -270,6 +321,15 @@ class ListarTecnicosOTView(APIView):
         return Response(tecnicos, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=ReasignarOrdenTrabajoSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class ReasignarOrdenTrabajoView(APIView):
     permission_classes = [PuedeGestionarOrdenesTrabajo]
 
@@ -305,6 +365,15 @@ class ReasignarOrdenTrabajoView(APIView):
         return Response(serializar_orden(orden), status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=OperacionOTSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class ReanudarOrdenTrabajoView(APIView):
     permission_classes = [PuedeGestionarOrdenesTrabajo]
 
@@ -326,6 +395,21 @@ class ReanudarOrdenTrabajoView(APIView):
         return Response(serializar_orden(orden), status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=AsignarRepuestoOTSerializer,
+        responses={201: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class AsignarRepuestoOrdenView(APIView):
     """Asigna repuestos a una OT en reparación."""
 
@@ -406,6 +490,16 @@ class AsignarRepuestoOrdenView(APIView):
         )
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=AnularAsignacionRepuestoOTSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+            OpenApiParameter('id_orden_repuesto', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class AnularAsignacionRepuestoOrdenView(APIView):
     """Anula una asignación de repuesto y reintegra su stock."""
 

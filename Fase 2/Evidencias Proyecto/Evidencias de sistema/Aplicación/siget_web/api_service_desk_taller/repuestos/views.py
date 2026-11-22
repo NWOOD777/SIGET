@@ -1,4 +1,6 @@
 from django.db.models import F
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,6 +14,12 @@ from .serializers import AjusteStockRepuestoSerializer, EstadoRepuestoSerializer
 from .services import actualizar_stock_minimo_repuesto, ajustar_stock_repuesto, cambiar_estado_repuesto, registrar_ingreso_repuesto
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=IngresoRepuestoSerializer,
+        responses={201: OpenApiTypes.OBJECT},
+    ),
+)
 class IngresoRepuestoView(APIView):
     permission_classes = [PuedeAdministrarUsuarios]
 
@@ -38,6 +46,15 @@ class IngresoRepuestoView(APIView):
         )
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: {"type": "array", "items": {"type": "object", "additionalProperties": {}}}},
+        parameters=[
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY),
+            OpenApiParameter('estado', OpenApiTypes.STR, OpenApiParameter.QUERY),
+        ],
+    ),
+)
 class ListadoRepuestosView(APIView):
     permission_classes = [PuedeConsultarCatalogoRepuestos]
 
@@ -84,6 +101,11 @@ class ListadoRepuestosView(APIView):
         return Response(resultado)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+    ),
+)
 class AlertasRepuestosView(APIView):
     """Listado de repuestos con stock igual o inferior al mínimo."""
 
@@ -121,6 +143,15 @@ class AlertasRepuestosView(APIView):
         )
 
 
+@extend_schema_view(
+    patch=extend_schema(
+        request=StockMinimoRepuestoSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id_repuesto', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class StockMinimoRepuestoView(APIView):
     permission_classes = [PuedeAdministrarUsuarios]
 
@@ -147,6 +178,15 @@ class StockMinimoRepuestoView(APIView):
         )
 
 
+@extend_schema_view(
+    patch=extend_schema(
+        request=AjusteStockRepuestoSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id_repuesto', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class AjusteStockRepuestoView(APIView):
     permission_classes = [PuedeAdministrarUsuarios]
 
@@ -174,6 +214,15 @@ class AjusteStockRepuestoView(APIView):
         )
 
 
+@extend_schema_view(
+    patch=extend_schema(
+        request=EstadoRepuestoSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id_repuesto', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class EstadoRepuestoView(APIView):
     permission_classes = [PuedeAdministrarUsuarios]
 

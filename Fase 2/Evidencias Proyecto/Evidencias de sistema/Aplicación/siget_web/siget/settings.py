@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
+    "drf_spectacular_sidecar",
     "api_identidad_usuarios",
     "api_activos_asignaciones.activos",
     "api_activos_asignaciones.asignaciones",
@@ -179,6 +181,7 @@ LOGOUT_REDIRECT_URL = "/"
 
 
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     # El Bearer se evalúa primero solo si la petición lo incluye; sin ese encabezado
     # se mantiene la sesión Web con CSRF obligatorio.
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -204,3 +207,15 @@ QR_SERVER_URL = env.str("QR_SERVER_URL", default="https://api.qrserver.com/v1/cr
 QR_SERVER_CONNECT_TIMEOUT_SECONDS = env.float("QR_SERVER_CONNECT_TIMEOUT_SECONDS", default=5)
 QR_SERVER_READ_TIMEOUT_SECONDS = env.float("QR_SERVER_READ_TIMEOUT_SECONDS", default=15)
 QR_SERVER_SIZE = env.int("QR_SERVER_SIZE", default=300)
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "SIGET",
+    "DESCRIPTION": "Sistema Integral de Gestión de Equipos y Soporte Tecnológico",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SCHEMA_PATH_PREFIX": r"/api[123]",
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "SWAGGER_UI_SETTINGS": {"deepLinking": True, "displayRequestDuration": True},
+}

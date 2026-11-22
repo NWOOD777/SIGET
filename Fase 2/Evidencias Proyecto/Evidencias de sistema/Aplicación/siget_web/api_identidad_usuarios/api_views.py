@@ -7,6 +7,8 @@ import logging
 
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import serializers, status
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -50,6 +52,11 @@ def _obtener_ip(request: Request) -> str | None:
     return direccion_ip_cliente(request)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+    ),
+)
 class UsuarioActualAPIView(APIView):
     """
     GET /api3/usuarios/me/
@@ -70,6 +77,11 @@ class UsuarioActualAPIView(APIView):
         return Response(datos, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: UsuarioListItemSerializer(many=True)},
+    ),
+)
 class UsuarioListAPIView(APIView):
     """
     GET /api3/usuarios/
@@ -85,6 +97,12 @@ class UsuarioListAPIView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=UsuarioAprovisionarSerializer,
+        responses={201: OpenApiTypes.OBJECT},
+    ),
+)
 class UsuarioAprovisionarAPIView(APIView):
     """
     POST /api3/usuarios/aprovisionar/
@@ -139,6 +157,21 @@ class UsuarioEstadoSerializer(serializers.Serializer):
     activo = serializers.BooleanField()
 
 
+@extend_schema_view(
+    patch=extend_schema(
+        request=UsuarioEstadoSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    delete=extend_schema(
+        responses={204: None},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class UsuarioAdministracionAPIView(APIView):
     """Elimina cuentas sin actividad o habilita/deshabilita su acceso local."""
 
@@ -166,6 +199,14 @@ class UsuarioAdministracionAPIView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class UsuarioAccesoDetailAPIView(APIView):
     """
     GET /api3/usuarios/<pk>/acceso/
@@ -183,6 +224,15 @@ class UsuarioAccesoDetailAPIView(APIView):
         return respuesta
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=AsignarRolesSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class UsuarioRolesAPIView(APIView):
     """
     POST /api3/usuarios/<pk>/roles/
@@ -218,6 +268,15 @@ class UsuarioRolesAPIView(APIView):
             return Response({"error": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
 
+@extend_schema_view(
+    delete=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+            OpenApiParameter('id_rol', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class UsuarioRolDeleteAPIView(APIView):
     """
     DELETE /api3/usuarios/<pk>/roles/<id_rol>/
@@ -253,6 +312,11 @@ class UsuarioRolDeleteAPIView(APIView):
             return Response({"error": str(exc)}, status=status.HTTP_404_NOT_FOUND)
 
 
+@extend_schema_view(
+    get=extend_schema(
+        responses={200: {"type": "array", "items": {"type": "object", "additionalProperties": {}}}},
+    ),
+)
 class RolListAPIView(APIView):
     """
     GET /api3/usuarios/roles/
@@ -267,6 +331,22 @@ class RolListAPIView(APIView):
         return Response(roles, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    post=extend_schema(
+        request=AsignarPermisoSerializer,
+        responses={201: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id_rol', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+    delete=extend_schema(
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id_rol', OpenApiTypes.INT, OpenApiParameter.PATH),
+            OpenApiParameter('id_permiso', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class RolPermisoManageAPIView(APIView):
     """
     POST   /api3/usuarios/roles/<id_rol>/permisos/          -> Asigna permiso a un rol
@@ -333,6 +413,15 @@ class UsuarioIdentificacionSerializer(serializers.Serializer):
     rut = serializers.CharField(max_length=12)
 
 
+@extend_schema_view(
+    patch=extend_schema(
+        request=UsuarioIdentificacionSerializer,
+        responses={200: OpenApiTypes.OBJECT},
+        parameters=[
+            OpenApiParameter('id', OpenApiTypes.INT, OpenApiParameter.PATH),
+        ],
+    ),
+)
 class UsuarioIdentificacionAPIView(APIView):
     """Corrección del RUT exclusivamente desde la administración de usuarios."""
     permission_classes = [PuedeAdministrarUsuarios]

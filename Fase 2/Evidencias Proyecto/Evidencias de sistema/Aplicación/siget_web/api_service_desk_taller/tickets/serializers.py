@@ -1,6 +1,8 @@
 """
 Serializadores DRF para Service Desk y Tickets de Soporte.
 """
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import exceptions, serializers
 
 from api_service_desk_taller.tickets.models import SLA, ComentarioTicket, EstadoTicket, EvaluacionCSAT, PrioridadTicket, Ticket
@@ -62,6 +64,7 @@ class TicketReadSerializer(serializers.ModelSerializer):
             "fecha_resolucion",
         ]
 
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_solicitante(self, obj: Ticket):
         u = obj.id_usuario_solicitante
         return {
@@ -71,6 +74,7 @@ class TicketReadSerializer(serializers.ModelSerializer):
             "correo": u.correo,
         }
 
+    @extend_schema_field({"type": "object", "nullable": True})
     def get_tecnico_asignado(self, obj: Ticket):
         if not obj.id_tecnico_asignado:
             return None
@@ -82,6 +86,7 @@ class TicketReadSerializer(serializers.ModelSerializer):
             "correo": t.correo,
         }
 
+    @extend_schema_field({"type": "object", "nullable": True})
     def get_activo(self, obj: Ticket):
         if not obj.id_activo:
             return None
@@ -126,6 +131,7 @@ class TicketAtencionReadSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+@extend_schema_field({"type": "integer", "minimum": 1, "maximum": 5})
 class CalificacionEstrellasSerializerField(serializers.Field):
     default_error_messages = {
         "required": "La calificación en estrellas es obligatoria.",
@@ -150,6 +156,7 @@ class CalificacionEstrellasSerializerField(serializers.Field):
         return int(value)
 
 
+@extend_schema_field(OpenApiTypes.STR)
 class ComentarioCSATSerializerField(serializers.Field):
     default_error_messages = {
         "invalid": "El comentario debe ser un texto válido.",

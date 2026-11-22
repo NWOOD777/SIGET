@@ -1,5 +1,7 @@
 # API 1 — Gestión de Activos y Asignaciones
 
+[Documentación interactiva](http://localhost:8000/api1/docs/) · [Esquema OpenAPI](http://localhost:8000/api1/schema/)
+
 Implementación en [`api_activos_asignaciones`](../../siget_web/api_activos_asignaciones/).
 
 Comprende inventario, catálogos, solicitudes por categoría, aprobación o rechazo, entregas, asignaciones y devoluciones con evaluación inicial.
