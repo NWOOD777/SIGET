@@ -23,8 +23,7 @@ services:
   web:
     image: siget-web
     build:
-      context: .
-      dockerfile: siget_web/Dockerfile
+      context: ./siget_web
 
     restart: unless-stopped
 

@@ -33,10 +33,12 @@ def python_del_proyecto(app: Path) -> Path:
 
 def instalar_dependencias(app: Path) -> None:
     requisitos = {}
-    for linea in (app / "requirements.txt").read_text(encoding="utf-8").splitlines():
-        nombre = re.match(r"[\w.-]+", linea.lstrip())
-        if nombre and nombre[0].lower() in DEPENDENCIAS_ESCRITORIO:
-            requisitos[nombre[0].lower()] = linea.strip()
+    manifiestos = (app / "requirements.txt", app / "siget_web" / "requirements.txt")
+    for manifiesto in manifiestos:
+        for linea in manifiesto.read_text(encoding="utf-8").splitlines():
+            nombre = re.match(r"[\w.-]+", linea.lstrip())
+            if nombre and nombre[0].lower() in DEPENDENCIAS_ESCRITORIO:
+                requisitos[nombre[0].lower()] = linea.strip()
     faltantes = DEPENDENCIAS_ESCRITORIO - requisitos.keys()
     if faltantes:
         raise OSError(f"Faltan dependencias en requirements.txt: {', '.join(sorted(faltantes))}.")

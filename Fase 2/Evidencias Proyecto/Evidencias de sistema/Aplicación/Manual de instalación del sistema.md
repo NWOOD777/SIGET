@@ -74,6 +74,8 @@ docker compose up -d --build
 docker compose ps
 ```
 
+Para comprobar una compilación sin caché, ejecuta `docker compose build --no-cache web` desde `Aplicación`. Si usas Docker directamente, ejecuta `docker build --no-cache -t siget-web siget_web` desde ese mismo directorio.
+
 `postgres` ejecuta [`init_siget_bd.sql`](../Base%20de%20datos/init_siget_bd.sql) al crear un volumen vacío. `web` aplica las migraciones de Django al iniciar y publica el portal y las APIs. `correo` procesa los avisos y recordatorios. Abre [http://localhost:8000/](http://localhost:8000/) para comprobar que aparece la pantalla de acceso.
 
 En la primera instalación, reemplaza los datos del ejemplo por los del responsable y crea el primer administrador.
